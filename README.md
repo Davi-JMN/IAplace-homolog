@@ -32,15 +32,13 @@ Ele será um agente que auxiliará nos estudos de forma muito mais didática do 
 ### 1. Pré-requisitos
 Certifique-se de ter instalado em sua máquina:
 * [Git](https://git-scm.com/)
-* [Python]
+* [Python](https://www.python.org/)
 
 ---
 
 ### 2. Baixar o projeto (Clonar)
 Abra o terminal e execute o comando abaixo para clonar o repositório:
-
-```bash
-git clone [https://git.juninho.com.br/joao/cemig-02.git](https://git.juninho.com.br/joao/cemig-02.git)
+git clone https://git.juninho.com.br/joao/cemig-02.git
 ```
 
 ## 📄 Licença
