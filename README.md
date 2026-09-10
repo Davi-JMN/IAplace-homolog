@@ -16,7 +16,7 @@
 
 - **Linguagem:** Python 
 - **Framework:** Streamlit
-- **Interface:** Interface Web 
+- **Interface:** Web 
 - **Provedor de LLM:** Gemini
 
 ## 📖 Sobre o Projeto
