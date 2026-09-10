@@ -16,13 +16,12 @@
 ## 🛠️ Stack Tecnológica
 
 - **Linguagem:** Python 
-- **Framework:** FastAPI / Streamlit *Não temos ainda*
-- **Interface:** Interface Web *(escolha uma)*
+- **Framework:** Streamlit *Provavelmente esse*
+- **Interface:** Interface Web 
 - **Provedor de LLM:** Gemini / OpenAI / Groq / Ollama *Decidir*
 
 ## 📖 Sobre o Projeto
 
-*Descreva aqui, em poucas linhas, o objetivo do Professor Agente: qual problema ele resolve, para quem, e como funciona na prática.*
 O nosso agente pIAtao irá ajudar os estudantes em seu dia a dia. Muitas vezes, ao estudar, precisamos tirar dúvidas, aprender novas matérias ou simplesmente revisar certos conteúdos — e o pIAtao está aqui para isso!
 Ele será um agente que auxiliará nos estudos de forma muito mais didática do que temos atualmente. Seu foco é explicar o que acontece por trás da matéria, para que o aluno compreenda com facilidade e aprenda de maneira mais profunda.
 
@@ -34,4 +33,4 @@ Ele será um agente que auxiliará nos estudos de forma muito mais didática do 
 
 ## 📄 Licença
 
-*Adicione a licença do projeto, se aplicável. TEMOS??*
+*Todos direitos reservados 2026*
