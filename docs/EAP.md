@@ -6,7 +6,8 @@ Abaixo está a decomposição hierárquica do escopo total e o diagrama Mermaid 
 ---
 
 ## 2. Diagrama Visual (Mermaid)
-mermaid
+
+```mermaid
 wbs
     title EAP - IAplace (Agente Socrático)
     * 1.0 IAplace (MVP)
@@ -36,7 +37,7 @@ wbs
             * 1.4.3 Ambiente de Homologação (Deploy)
             * 1.4.4 Documentação de Requisitos e EAP
             * 1.4.5 Apresentação e Review Final
-
+```
 
 ---
 
