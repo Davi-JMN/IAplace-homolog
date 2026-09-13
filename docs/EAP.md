@@ -5,39 +5,37 @@ Abaixo está a decomposição hierárquica do escopo total e o diagrama Mermaid 
 
 ---
 
-## 2. Diagrama Visual (Mermaid)
+## 2. Estrutura Analítica do Projeto (Tabela)
 
-```mermaid
-mindmap
-  root((EAP - IAplace))
-    1.0 IAplace MVP
-      1.1 Interface Web Frontend
-        1.1.1 Configuração Base e Tema Visual
-        1.1.2 Área de Chat e Input do Usuário
-        1.1.3 Gerenciamento de Session State
-        1.1.4 Feedback Visual de Processamento
-        1.1.5 Painel Lateral de Configurações
-      1.2 Core Pedagógico e Prompt
-        1.2.1 System Prompt Base
-        1.2.2 Módulo Sintaxe e Lógica Básica
-        1.2.3 Módulo Estruturas de Dados e Árvores
-        1.2.4 Módulo Processamento de Matrizes
-        1.2.5 Filtros Anti-Prompt Injection
-        1.2.6 Validador de Nível de Ajuda
-      1.3 Integração LLM API Gemini
-        1.3.1 Client HTTP e Variáveis de Ambiente
-        1.3.2 Montagem do Payload de Contexto
-        1.3.3 Tratamento de Exceções e Timeout
-        1.3.4 Lógica de Retry e Rate Limit
-        1.3.5 Parser de Saída
-        1.3.6 Otimização de Resposta
-      1.4 Gestão Testes e Infraestrutura
-        1.4.1 Repositório e Proteção de Branches
-        1.4.2 Pipeline CI/CD e Testes Básicos
-        1.4.3 Ambiente de Homologação Deploy
-        1.4.4 Documentação de Requisitos e EAP
-        1.4.5 Apresentação e Review Final
-```
+| Código | Pacote de Trabalho |
+|--------|---------------------|
+| **1.0** | **IAplace (MVP)** |
+| 1.1 | Interface Web (Frontend) |
+| 1.1.1 | Configuração Base e Tema Visual |
+| 1.1.2 | Área de Chat e Input do Usuário |
+| 1.1.3 | Gerenciamento de Session State |
+| 1.1.4 | Feedback Visual de Processamento |
+| 1.1.5 | Painel Lateral de Configurações |
+| 1.2 | Core Pedagógico & Prompt |
+| 1.2.1 | System Prompt Base |
+| 1.2.2 | Módulo: Sintaxe e Lógica Básica |
+| 1.2.3 | Módulo: Estruturas de Dados e Árvores |
+| 1.2.4 | Módulo: Processamento de Matrizes |
+| 1.2.5 | Filtros Anti-Prompt Injection |
+| 1.2.6 | Validador de Nível de Ajuda |
+| 1.3 | Integração LLM (API Gemini) |
+| 1.3.1 | Client HTTP e Variáveis de Ambiente |
+| 1.3.2 | Montagem do Payload de Contexto |
+| 1.3.3 | Tratamento de Exceções e Timeout |
+| 1.3.4 | Lógica de Retry e Rate Limit |
+| 1.3.5 | Parser de Saída |
+| 1.3.6 | Otimização de Resposta |
+| 1.4 | Gestão, Testes e Infraestrutura |
+| 1.4.1 | Repositório e Proteção de Branches |
+| 1.4.2 | Pipeline CI/CD e Testes Básicos |
+| 1.4.3 | Ambiente de Homologação (Deploy) |
+| 1.4.4 | Documentação de Requisitos e EAP |
+| 1.4.5 | Apresentação e Review Final |
 
 ---
 
