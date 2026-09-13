@@ -1,7 +1,7 @@
 # Estrutura Analítica do Projeto (EAP) - IAplace
 
 ## 1. Visão Geral (Regra dos 100%)
-Abaixo está a decomposição hierárquica do escopo total do projeto *IAplace*. Esta estrutura foi definida para garantir um trabalho ideal nós membros (entre 4h e 40h de esforço), distribuindo as atividades técnicas, pedagógicas e de infraestrutura ao longo das semanas de desenvolvimento para a equipe de três integrantes.
+Abaixo está a decomposição hierárquica do escopo total e o diagrama Mermaid do projeto *IAplace*. Esta estrutura foi definida para garantir que tenhamos um trabalho bem dividido em pacotes de trabalho (pequenas partes), distribuindo as atividades técnicas, pedagógicas e de infraestrutura ao longo das semanas de desenvolvimento para a equipe de três integrantes.
 
 ---
 
@@ -17,7 +17,7 @@ wbs
             * 1.1.4 Feedback Visual de Processamento
             * 1.1.5 Painel Lateral de Configurações
         * 1.2 Core Pedagógico & Prompt
-            * 1.2.1 System Prompt Base (Persona Socrática)
+            * 1.2.1 System Prompt Base
             * 1.2.2 Módulo: Sintaxe e Lógica Básica
             * 1.2.3 Módulo: Estruturas de Dados e Árvores
             * 1.2.4 Módulo: Processamento de Matrizes
@@ -28,14 +28,14 @@ wbs
             * 1.3.2 Montagem do Payload de Contexto
             * 1.3.3 Tratamento de Exceções e Timeout
             * 1.3.4 Lógica de Retry e Rate Limit
-            * 1.3.5 Parser de Saída (Markdown/Código)
+            * 1.3.5 Parser de Saída
+            * 1.3.6 Otimização de Resposta
         * 1.4 Gestão, Testes e Infraestrutura
             * 1.4.1 Repositório e Proteção de Branches
-            * 1.4.2 Pipeline CI: Linter e Análise Estática
-            * 1.4.3 Pipeline CI: Testes Unitários Core
-            * 1.4.4 Ambiente de Homologação (Deploy)
-            * 1.4.5 Documentação de Requisitos e EAP
-            * 1.4.6 Apresentação e Review Final
+            * 1.4.2 Pipeline CI/CD e Testes Básicos
+            * 1.4.3 Ambiente de Homologação (Deploy)
+            * 1.4.4 Documentação de Requisitos e EAP
+            * 1.4.5 Apresentação e Review Final
 
 
 ---
@@ -65,11 +65,11 @@ wbs
 *   *1.3.3 Tratamento de Exceções e Timeout:* Captura de erros de rede (HTTP 500, Timeout) e exibição de alertas amigáveis para o usuário.
 *   *1.3.4 Lógica de Retry e Rate Limit:* Implementação de backoff caso o limite gratuito de requisições por minuto (RPM) da API seja atingido.
 *   *1.3.5 Parser de Saída:* Filtro para garantir que a resposta retorne formatada corretamente para o frontend (blocos de código, negritos matemáticos).
+*   *1.3.6 Otimização de Resposta:* Implementação da exibição em fluxo da API do Gemini no Streamlit, garantindo que o usuário comece a ler a resposta quase imediatamente, mitigando a percepção de demora e cumprindo a janela de resposta exigida.
 
 *1.4 Gestão, Testes e Infraestrutura*
 *   *1.4.1 Repositório e Proteção de Branches:* Setup no GitLab, bloqueio de commits diretos na main e exigência de Merge Requests.
-*   *1.4.2 Pipeline CI: Linter e Análise Estática:* Configuração do .gitlab-ci.yml para rodar ferramentas como Flake8/Black a cada push.
-*   *1.4.3 Pipeline CI: Testes Unitários Core:* Criação de testes automatizados para as funções puras do backend (ex: formatador de payload).
-*   *1.4.4 Ambiente de Homologação (Deploy):* Configuração de deploy contínuo em plataformas gratuitas (ex: Streamlit Community Cloud ou Render).
-*   *1.4.5 Documentação de Requisitos e EAP:* Criação do Project Charter, EAP e manuais de execução no repositório.
-*   *1.4.6 Apresentação e Review Final:* Fechamento de issues, revisão do código entregue e preparação da defesa do trabalho para a banca/professor.
+*   *1.4.2 Pipeline CI/CD e Testes Básicos:* Configuração de um script simples no GitLab CI para garantir a execução de testes unitários essenciais exigidos pela disciplina, validando o funcionamento básico do código a cada atualização.
+*   *1.4.3 Ambiente de Homologação (Deploy):* Configuração de deploy contínuo em plataformas gratuitas (ex: Streamlit Community Cloud ou Render).
+*   *1.4.4 Documentação de Requisitos e EAP:* Criação do Project Charter, EAP e manuais de execução no repositório.
+*   *1.4.5 Apresentação e Review Final:* Fechamento de issues, revisão do código entregue e preparação da defesa do trabalho para a banca/professor.
