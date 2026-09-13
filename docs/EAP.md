@@ -1,0 +1,75 @@
+# Estrutura Analítica do Projeto (EAP) - IAplace
+
+## 1. Visão Geral (Regra dos 100%)
+Abaixo está a decomposição hierárquica do escopo total do projeto *IAplace*. Esta estrutura foi definida para garantir um trabalho ideal nós membros (entre 4h e 40h de esforço), distribuindo as atividades técnicas, pedagógicas e de infraestrutura ao longo das semanas de desenvolvimento para a equipe de três integrantes.
+
+---
+
+## 2. Diagrama Visual (Mermaid)
+mermaid
+wbs
+    title EAP - IAplace (Agente Socrático)
+    * 1.0 IAplace (MVP)
+        * 1.1 Interface Web (Frontend)
+            * 1.1.1 Configuração Base e Tema Visual
+            * 1.1.2 Área de Chat e Input do Usuário
+            * 1.1.3 Gerenciamento de Session State
+            * 1.1.4 Feedback Visual de Processamento
+            * 1.1.5 Painel Lateral de Configurações
+        * 1.2 Core Pedagógico & Prompt
+            * 1.2.1 System Prompt Base (Persona Socrática)
+            * 1.2.2 Módulo: Sintaxe e Lógica Básica
+            * 1.2.3 Módulo: Estruturas de Dados e Árvores
+            * 1.2.4 Módulo: Processamento de Matrizes
+            * 1.2.5 Filtros Anti-Prompt Injection
+            * 1.2.6 Validador de Nível de Ajuda
+        * 1.3 Integração LLM (API Gemini)
+            * 1.3.1 Client HTTP e Variáveis de Ambiente
+            * 1.3.2 Montagem do Payload de Contexto
+            * 1.3.3 Tratamento de Exceções e Timeout
+            * 1.3.4 Lógica de Retry e Rate Limit
+            * 1.3.5 Parser de Saída (Markdown/Código)
+        * 1.4 Gestão, Testes e Infraestrutura
+            * 1.4.1 Repositório e Proteção de Branches
+            * 1.4.2 Pipeline CI: Linter e Análise Estática
+            * 1.4.3 Pipeline CI: Testes Unitários Core
+            * 1.4.4 Ambiente de Homologação (Deploy)
+            * 1.4.5 Documentação de Requisitos e EAP
+            * 1.4.6 Apresentação e Review Final
+
+
+---
+
+## 3. Decomposição Hierárquica e Pacotes de Trabalho
+
+### 1.0 IAplace (Agente Educacional Socrático)
+
+*1.1 Interface com o Usuário (Frontend Web em Streamlit)*
+*   *1.1.1 Configuração Base e Tema Visual:* Setup inicial do Streamlit, definição de cores, tipografia e layout responsivo.
+*   *1.1.2 Área de Chat e Input do Usuário:* Implementação dos componentes de renderização de mensagens (st.chat_message) e barra de digitação (st.chat_input).
+*   *1.1.3 Gerenciamento de Session State:* Lógica para salvar e recuperar o histórico da conversa atual em memória, garantindo contexto fluido.
+*   *1.1.4 Feedback Visual de Processamento:* Inclusão de indicadores de carregamento (spinners) enquanto a aplicação aguarda a resposta da API.
+*   *1.1.5 Painel Lateral de Configurações (Sidebar):* Menu lateral para o usuário limpar o histórico do chat ou selecionar o tópico de estudo.
+
+*1.2 Core Pedagógico & Prompt (Engenharia de Prompt)*
+*   *1.2.1 System Prompt Base (Persona Socrática):* Criação das regras fundamentais que proíbem o fornecimento de respostas prontas.
+*   *1.2.2 Módulo: Sintaxe e Lógica Básica:* Regras de prompt específicas para auxiliar alunos em dúvidas iniciais de sintaxe em linguagens como Java e Python.
+*   *1.2.3 Módulo: Estruturas de Dados e Árvores:* Instruções de prompt focadas em criar analogias para explicar listas encadeadas, ponteiros e árvores binárias.
+*   *1.2.4 Módulo: Processamento de Matrizes:* Ajustes no prompt para ajudar estudantes com laços de repetição aninhados, acesso a índices e operações complexas com matrizes.
+*   *1.2.5 Filtros Anti-Prompt Injection:* Implementação de camadas de segurança no prompt para evitar que o aluno ordene a IA a ignorar as regras socráticas.
+*   *1.2.6 Validador de Nível de Ajuda:* Rotina de pós-processamento (ou revisão via prompt) para certificar que a resposta gerada conteve uma pergunta de engajamento ao final.
+
+*1.3 Integração LLM (API Gemini)*
+*   *1.3.1 Client HTTP e Variáveis de Ambiente:* Isolamento seguro da chave da API no .env e inicialização do client oficial do Google.
+*   *1.3.2 Montagem do Payload de Contexto:* Função responsável por formatar o histórico do Streamlit no formato exigido pela API do Gemini.
+*   *1.3.3 Tratamento de Exceções e Timeout:* Captura de erros de rede (HTTP 500, Timeout) e exibição de alertas amigáveis para o usuário.
+*   *1.3.4 Lógica de Retry e Rate Limit:* Implementação de backoff caso o limite gratuito de requisições por minuto (RPM) da API seja atingido.
+*   *1.3.5 Parser de Saída:* Filtro para garantir que a resposta retorne formatada corretamente para o frontend (blocos de código, negritos matemáticos).
+
+*1.4 Gestão, Testes e Infraestrutura*
+*   *1.4.1 Repositório e Proteção de Branches:* Setup no GitLab, bloqueio de commits diretos na main e exigência de Merge Requests.
+*   *1.4.2 Pipeline CI: Linter e Análise Estática:* Configuração do .gitlab-ci.yml para rodar ferramentas como Flake8/Black a cada push.
+*   *1.4.3 Pipeline CI: Testes Unitários Core:* Criação de testes automatizados para as funções puras do backend (ex: formatador de payload).
+*   *1.4.4 Ambiente de Homologação (Deploy):* Configuração de deploy contínuo em plataformas gratuitas (ex: Streamlit Community Cloud ou Render).
+*   *1.4.5 Documentação de Requisitos e EAP:* Criação do Project Charter, EAP e manuais de execução no repositório.
+*   *1.4.6 Apresentação e Review Final:* Fechamento de issues, revisão do código entregue e preparação da defesa do trabalho para a banca/professor.
