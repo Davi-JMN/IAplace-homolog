@@ -21,8 +21,8 @@
 
 ## 📖 Sobre o Projeto
 
-O nosso agente IAplace irá ajudar os estudantes em seu dia a dia. Muitas vezes, ao estudar, precisamos tirar dúvidas, aprender novas matérias ou simplesmente revisar certos conteúdos — e o IAplace está aqui para isso!
-Ele será um agente que auxiliará nos estudos de forma muito mais didática do que temos atualmente. Seu foco é explicar o que acontece por trás da matéria, para que o aluno compreenda com facilidade e aprenda de maneira mais profunda.
+O nosso agente IAplace irá ajudar os estudantes em seu dia a dia. Muitas vezes, ao estudar, precisamos tirar dúvidas, aprender novas tecnologias ou simplesmente revisar certos conteúdos — e o IAplace está aqui para isso!
+Ele será um agente que auxiliará nos estudos de forma muito mais didática do que temos atualmente. Seu foco é explicar o que acontece por trás de cada conteúdo, para que o aluno compreenda com facilidade e aprenda de maneira mais profunda.
 
 ## 🚀 Como Executar
 
