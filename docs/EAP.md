@@ -1,7 +1,7 @@
 # Estrutura Analítica do Projeto (EAP) - IAplace
 
 ## 1. Visão Geral (Regra dos 100%)
-Abaixo está a decomposição hierárquica do escopo total e o diagrama Mermaid do projeto *IAplace*. Esta estrutura foi definida para garantir que tenhamos um trabalho bem dividido em pacotes de trabalho (pequenas partes), distribuindo as atividades técnicas, pedagógicas e de infraestrutura ao longo das semanas de desenvolvimento para a equipe de três integrantes.
+Abaixo está a decomposição hierárquica do escopo total e tabela da estrutura analítica do projeto *IAplace*. Esta estrutura foi definida para garantir que tenhamos um trabalho bem dividido em pacotes de trabalho (pequenas partes), distribuindo as atividades técnicas, pedagógicas e de infraestrutura ao longo das semanas de desenvolvimento para a equipe de três integrantes.
 
 ---
 
