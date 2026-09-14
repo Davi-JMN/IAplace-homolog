@@ -1,19 +1,19 @@
 # Termo de Abertura do Projeto (Project Charter) - IAplace
 
 ## 1. Justificativa do Projeto
-No ambiente acadêmico, os estudantes frequentemente enfrentam dificuldades para alcançar uma compreensão profunda das disciplinas. Os livros quase não são mais usados, ferramentas de busca tradicionais (como google e brainly) e assistentes genéricos tendem a entregar respostas prontas, o que resolve o problema de forma rápida, mas prejudica na formação do conhecimento. 
-O nosso projeto **IAplace** surge para preencher esse espaço: um agente focado em explicar o "porquê" e o funcionamento "por trás dos panos" de cada matéria. A construção desse agente na disciplina de Gestão de Projetos de Software (GPS) tem a intenção de entregar uma ferramenta que atue como um tutor paciente, reduzindo a carga de atendimento dos professores e garantindo que o aluno realmente aprenda o conteúdo.
+No ambiente acadêmico, os estudantes frequentemente enfrentam dificuldades para alcançar uma compreensão profunda das disciplinas de programação. Os livros quase não são mais usados, ferramentas de busca tradicionais (como google e Stack Overflow) e assistentes genéricos tendem a entregar respostas prontas, o que resolve o problema de forma rápida, mas prejudica na formação do conhecimento. 
+O nosso projeto **IAplace** surge para preencher esse espaço: um agente focado em explicar o "porquê" e o funcionamento "por trás dos panos". A construção desse agente na disciplina de Gestão de Projetos de Software (GPS) tem a intenção de entregar uma ferramenta que atue como um tutor paciente, reduzindo a carga de atendimento dos professores e garantindo que o aluno realmente aprenda o conteúdo.
 
 ## 2. Requisitos de Alto Nível e Proposta de Valor
 Nossa postura é que o aluno obtenha conhecimento com o diálogo e questionamento sucessivos. O IAplace não é um pai que vai entregar soluções prontas ou blocos de código completos.
 *   **O que o sistema fará:** O agente guiará a construção do conhecimento, fazendo perguntas e questionamentos, fornecendo analogias didáticas e mantendo o contexto da sessão atual de estudo do aluno.
-*   **Foco Inicial:** Auxiliar no entendimento desde a matéria mais simples até conceitos avançados em qualquer área, sempre instigando o raciocínio crítico e a autonomia.
+*   **Foco Inicial:** Auxiliar no entendimento desde a matéria mais simples até conceitos avançados na área da tecnologia, sempre instigando o raciocínio crítico e a autonomia.
 
 ## 3. Premissas e Restrições
 *   **Stack Tecnológica:** A nossa equipe utilizará Python e Streamlit para o frontend web, com integração via API ao modelo LLM Gemini.
 *   **Gestão e Versionamento:** Todo o gerenciamento de issues, documentação e versionamento de código será centralizado no GitLab.
 *   **Integração Contínua (CI/CD):** É obrigatório o uso de pipeline CI/CD no repositório para garantir as entregas constantes.
-*   **Restrição Pedagógica:** Proibição de prompts que escrevam a resposta final completa como um código inteiro ou a fórmula matemática completa.
+*   **Restrição Pedagógica:** Proibição de prompts que escrevam a resposta final completa como um código inteiro ou por extenso explicada.
 
 ## 4. Objetivos SMART
 *   **S (Específico):** Desenvolver um assistente web utilizando Python, Streamlit e API do Gemini, configurado via engenharia de prompt para guiar o aprendizado sem dar a resposta pronta.
