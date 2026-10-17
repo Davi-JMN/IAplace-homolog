@@ -1,0 +1,8 @@
+.block-container {
+    padding-top: 2rem;    /* espaçamento no topo da tela */
+    padding-bottom: 2rem; /* espaçamento em baixo na tela */
+}
+
+.stChatMessage {
+    border-radius: 10px; /* quinas dos balões de conversa */
+}
