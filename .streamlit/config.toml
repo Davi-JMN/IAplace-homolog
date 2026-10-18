@@ -1,0 +1,10 @@
+[theme] #temas do nosso projeto
+
+#fundo preto obrigatório
+base = "dark"
+
+# Azul Marinho
+primaryColor = "#1E3A8A" 
+
+# Fonte 
+font = "sans serif"
