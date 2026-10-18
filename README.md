@@ -14,9 +14,9 @@
 
 ## 🛠️ Stack Tecnológica
 
-- **Linguagem:** Python 
+- **Linguagem:** Python
 - **Framework:** Streamlit
-- **Interface:** Web 
+- **Interface:** Web
 - **Provedor de LLM:** Gemini
 
 ## 📖 Sobre o Projeto
@@ -26,20 +26,31 @@ Ele será um agente que auxiliará nos estudos de forma muito mais didática do 
 
 ## 🚀 Como Executar
 
-```bash
-# Instruções de Instalação e Execução
-
 ### 1. Pré-requisitos
 Certifique-se de ter instalado em sua máquina:
-* [Git](https://git-scm.com/)
-* [Python](https://www.python.org/)
-
----
+- [Git](https://git-scm.com/)
+- [Python](https://www.python.org/)
 
 ### 2. Baixar o projeto (Clonar)
-Abra o terminal e execute o comando abaixo para clonar o repositório:
-git clone https://git.juninho.com.br/joao/cemig-02.git
-```
+Abra o terminal e execute os comandos abaixo para clonar o repositório e entrar na pasta:
+`git clone https://git.juninho.com.br/joao/cemig-02.git`
+`cd cemig-02`
+
+### 3. Instalar as Dependências
+Com o ambiente virtual ativado, instale as bibliotecas necessárias para o funcionamento da IA e da interface web:
+`pip install -r requirements.txt`
+
+### 4. Configurar as Variáveis de Ambiente
+Por questões de segurança, a chave da API da Google não é compartilhada no código-fonte. Crie um arquivo chamado `.env` na raiz do projeto e adicione a sua chave:
+`GEMINI_API_KEY="sua_chave_da_api_aqui"`
+
+### 5. Executar a Validação do Motor de Diálogo (Backend)
+Para testar o isolamento do System Prompt e o histórico de memória (Multi-turn Context) no terminal, execute:
+`python src/tests/test_dialogo.py`
+
+### 6. Executar a Interface Web
+Para abrir o assistente no seu navegador via Streamlit, execute:
+`streamlit run app.py`
 
 ## 📄 Licença
 
