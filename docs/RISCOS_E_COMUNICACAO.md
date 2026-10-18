@@ -38,6 +38,16 @@ Esse documento centraliza as estratégias de resposta a ameaças do projeto IApl
 *   **Data de Revisão:** Revisão contínua em cada *Merge Request*.
 *   **Estado:** Monitorado.
 
+**Risco T04: Indisponibilidade Temporária da API (HTTP 503)**
+*   **Dono:** Davi José Miranda (QA & Dev Backend)
+*   **Probabilidade:** Alta (Já foi resolvido durante o desenvolvimento)
+*   **Impacto:** Alto (Causa paragem abrupta / crash da aplicação)
+*   **Gatilho:** Servidores do provedor da LLM sobrecarregados (High Demand) retornando erro `HTTP 503 UNAVAILABLE`.
+*   **Mitigação (Aplicada):** Inclusão de um bloco de controle de exceções (`try/except`) no ficheiro `engine.py` para isolar a falha.
+*   **Contingência (Ativa):** Em caso de falha de conexão, o erro é capturado e o motor devolve uma resposta controlada informando o utilizador, mantendo o *Streamlit* e o histórico de sessão estáveis.
+*   **Data de Revisão:** Monitoramento contínuo nas próximas Sprints.
+*   **Estado:** Ocorrido e Mitigado.
+
 ---
 
 ### 1.2. Riscos de Escopo e Cronograma
