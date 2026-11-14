@@ -1,48 +1,143 @@
 import os
+import time
 from dotenv import load_dotenv
-
-# Importação da biblioteca nova exigida pela Google
 from google import genai
 from google.genai import types
+from src.prompts.system_prompt_base import SYSTEM_INSTRUCTION
 
 load_dotenv()
 
+
 class MotorDialogo:
-    def __init__(self, system_prompt: str):
-        """
-        Inicializa o client HTTP do Gemini e configura a persona socrática.
-        """
-        chave_api = os.getenv("GEMINI_API_KEY")
-        if not chave_api:
-            raise ValueError("Erro: GEMINI_API_KEY não encontrada no ficheiro .env")
+    def __init__(
+            self,
+            system_prompt: str = SYSTEM_INSTRUCTION,
+            model_name: str = "gemini-3.6-flash",
+            temperature: float = 0.2,
+            max_retries: int = 3,
+            backoff_base: float = 2.0,
+    ):
+        api_key = os.getenv("GEMINI_API_KEY")
+        if not api_key:
+            raise ValueError("A variável de ambiente GEMINI_API_KEY não foi encontrada.")
 
-        # Inicializa a ligação com a SDK atualizada
-        self.client = genai.Client(api_key=chave_api)
+        self.system_prompt = system_prompt
+        self.model_name = model_name
+        self.temperature = temperature
+        self.max_retries = max_retries
+        self.backoff_base = backoff_base
+        self.total_tokens_sessao = 0
 
+        self.client = genai.Client(api_key=api_key)
+        self.chat = self._criar_sessao_chat()
+
+    def _criar_sessao_chat(self):
         config = types.GenerateContentConfig(
-            system_instruction=system_prompt,
-            temperature=0.7
+            system_instruction=self.system_prompt,
+            temperature=self.temperature,
+        )
+        return self.client.chats.create(
+            model=self.model_name,
+            config=config,
         )
 
-        # Inicia a sessão de chat com o modelo utilizado no seu Spike original
-        self.chat = self.client.chats.create(
-            model='gemini-3.6-flash',
-            config=config
-        )
-
-    def enviar_mensagem(self, mensagem_usuario: str) -> str:
-        """
-        Envia a dúvida do aluno para a IA mantendo o contexto dos turnos anteriores.
-        """
-        try:
-            resposta = self.chat.send_message(mensagem_usuario)
-            return resposta.text
-        except Exception as e:
-            return f"Erro ao processar a resposta da API: {e}"
+    def limpar_contexto(self) -> None:
+        """Reinicia o histórico da conversa e zera o contador de tokens da sessão."""
+        self.chat = self._criar_sessao_chat()
+        self.total_tokens_sessao = 0
 
     def obter_historico(self):
-        """
-        Retorna o histórico de mensagens para fins de auditoria e testes.
-        """
-        # A SDK nova utiliza get_history() em vez de um simples atributo history
+        """Retorna o histórico atual da sessão de chat."""
         return self.chat.get_history()
+
+    def _extrair_tokens(self, resposta) -> int:
+        metadata = getattr(resposta, "usage_metadata", None)
+        if metadata:
+            return getattr(metadata, "total_token_count", 0) or 0
+        return 0
+
+    def _detectar_looping(self, texto: str) -> bool:
+        """Verifica se a resposta está vazia ou presa em repetição excessiva de linhas."""
+        if not texto or not texto.strip():
+            return True
+
+        linhas = [linha.strip() for linha in texto.splitlines() if linha.strip()]
+        if len(linhas) >= 6:
+            linhas_unicas = set(linhas)
+            if len(linhas_unicas) / len(linhas) < 0.4:
+                return True
+
+        return False
+
+    def _eh_erro_rate_limit(self, erro: Exception) -> bool:
+        codigo = getattr(erro, "code", None)
+        mensagem = str(erro).upper()
+        return codigo == 429 or "429" in mensagem or "RESOURCE_EXHAUSTED" in mensagem
+
+    def _eh_erro_indisponibilidade(self, erro: Exception) -> bool:
+        codigo = getattr(erro, "code", None)
+        mensagem = str(erro).upper()
+        return codigo == 503 or "503" in mensagem or "UNAVAILABLE" in mensagem
+
+    def enviar_mensagem(self, mensagem: str) -> dict:
+        if not mensagem or not mensagem.strip():
+            return {
+                "texto": "Por favor, digite uma dúvida ou trecho de código para começarmos.",
+                "tokens": 0,
+            }
+
+        for tentativa in range(self.max_retries + 1):
+            try:
+                resposta = self.chat.send_message(mensagem)
+                texto_resposta = getattr(resposta, "text", "") or ""
+                tokens_gastos = self._extrair_tokens(resposta)
+                self.total_tokens_sessao += tokens_gastos
+
+                if self._detectar_looping(texto_resposta):
+                    self.limpar_contexto()
+                    return {
+                        "texto": (
+                            "⚠️ Notei uma instabilidade na geração da resposta e reiniciei o contexto "
+                            "da conversa para evitar informações imprecisas. Por favor, reformule sua dúvida."
+                        ),
+                        "tokens": tokens_gastos,
+                    }
+
+                return {
+                    "texto": texto_resposta,
+                    "tokens": tokens_gastos,
+                }
+
+            except Exception as erro:
+                eh_429 = self._eh_erro_rate_limit(erro)
+                eh_503 = self._eh_erro_indisponibilidade(erro)
+
+                if (eh_429 or eh_503) and tentativa < self.max_retries:
+                    tempo_espera = self.backoff_base * (2 ** tentativa)
+                    time.sleep(tempo_espera)
+                    continue
+
+                if eh_429:
+                    return {
+                        "texto": "⚠️ Estamos processando muitos estudos no momento, tente mais tarde de novo.",
+                        "tokens": 0,
+                    }
+
+                if eh_503:
+                    return {
+                        "texto": (
+                            "⚠️ O servidor do assistente está temporariamente indisponível por alta demanda. "
+                            "Aguarde alguns instantes e tente novamente."
+                        ),
+                        "tokens": 0,
+                    }
+
+                return {
+                    "texto": f"⚠️ Não foi possível processar sua solicitação no momento. Detalhe técnico: {erro}",
+                    "tokens": 0,
+                }
+
+        return {
+            "texto": "⚠️ Estamos processando muitos estudos no momento, tente mais tarde de novo.",
+            "tokens": 0,
+        }
