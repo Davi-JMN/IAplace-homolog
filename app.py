@@ -152,7 +152,8 @@ def transmitir_ia_com_timeout(motor, pergunta_usuario, resultado_meta, status_pl
         resultado_meta["tokens"] = 0
         status_placeholder.empty()
         yield (
-            "⚠️ O motor de diálogo não foi inicializado. " "Verifique se o arquivo `.env` contém a `GEMINI_API_KEY` válida."
+            ":material/warning: O motor de diálogo não foi inicializado. "
+            "Verifique se o arquivo `.env` contém a `GEMINI_API_KEY` válida."
         )
         return
 
@@ -184,14 +185,14 @@ def transmitir_ia_com_timeout(motor, pergunta_usuario, resultado_meta, status_pl
         resultado_meta["timeout"] = True
         resultado_meta["tokens"] = 0
         yield (
-            f"\n\n⚠️ **Tempo limite excedido (timeout):** A resposta demorou mais de "
+            f"\n\n:material/warning: **Tempo limite excedido (timeout):** A resposta demorou mais de "
             f"{limite_segundos} segundos para ser processada. Tente simplificar sua pergunta ou "
             "dividi-la em partes menores."
         )
     except Exception as erro:
         status_placeholder.empty()
         resultado_meta["tokens"] = 0
-        yield f"\n\n⚠️ Ocorreu um erro inesperado ao consultar o assistente: `{erro}`"
+        yield f"\n\n:material/warning: Ocorreu um erro inesperado ao consultar o assistente: `{erro}`"
     finally:
         executor.shutdown(wait=False)
 
@@ -207,7 +208,7 @@ with coluna_menu:
     st.markdown("### Seja Bem-vindo(a) ao IAplace!")
     st.divider()
 
-    st.markdown("#### 📚 Tópico de Estudo")
+    st.markdown("#### :material/menu_book: Tópico de Estudo")
     indice_topico = (
         TOPICOS_ESTUDO.index(st.session_state.tema_selecionado) if st.session_state.tema_selecionado in TOPICOS_ESTUDO else 0
     )
@@ -225,16 +226,17 @@ with coluna_menu:
 
     st.divider()
 
-    st.markdown("#### 📂 Suas Conversas")
+    st.markdown("#### :material/history: Suas Conversas")
     if not st.session_state.conversas_salvas:
         st.caption("Nenhuma conversa anterior nesta sessão.")
     else:
         for conversa in st.session_state.conversas_salvas:
             eh_ativa = conversa["id"] == st.session_state.conversa_atual_id
-            prefixo = "💬" if eh_ativa else "📝"
+            icone_conversa = ":material/chat_bubble:" if eh_ativa else ":material/article:"
             if st.button(
-                f"{prefixo} {conversa['titulo']}",
+                conversa["titulo"],
                 key=f"btn_conversa_{conversa['id']}",
+                icon=icone_conversa,
                 use_container_width=True,
                 disabled=st.session_state.processando,
             ):
@@ -244,14 +246,25 @@ with coluna_menu:
                 resetar_motor_sessao()
                 st.rerun()
 
-    if st.button("➕ Nova Conversa", type="primary", use_container_width=True, disabled=st.session_state.processando):
+    if st.button(
+        "Nova Conversa",
+        type="primary",
+        icon=":material/edit_square:",
+        use_container_width=True,
+        disabled=st.session_state.processando,
+    ):
         salvar_conversa_atual()
         st.session_state.conversa_atual_id = None
         st.session_state.mensagens = [dict(MENSAGEM_BOAS_VINDAS)]
         resetar_motor_sessao()
         st.rerun()
 
-    if st.button("🗑️ Limpar Histórico", use_container_width=True, disabled=st.session_state.processando):
+    if st.button(
+        "Limpar Histórico",
+        icon=":material/delete_sweep:",
+        use_container_width=True,
+        disabled=st.session_state.processando,
+    ):
         limpar_historico_chat()
         st.rerun()
 
@@ -306,7 +319,10 @@ with coluna_chat:
             st.rerun()
 
     if st.session_state.tokens_restantes <= 0:
-        st.warning("⚠️ Seu saldo de tokens deste mês acabou. O envio de novas mensagens está bloqueado.")
+        st.warning(
+            "Seu saldo de tokens deste mês acabou. O envio de novas mensagens está bloqueado.",
+            icon=":material/block:",
+        )
 
     entrada_do_usuario = st.chat_input(
         "Digite sua dúvida aqui (ex: Como funciona um laço for?)",
