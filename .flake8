@@ -1,0 +1,14 @@
+[flake8]
+max-line-length = 125
+per-file-ignores =
+    app.py:E402
+    src/tests/*:E402
+    src/prompts/system_prompt_base.py:E501
+exclude =
+    .git,
+    __pycache__,
+    venv,
+    .venv,
+    build,
+    dist,
+    .venv_ci

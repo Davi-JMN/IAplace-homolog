@@ -1,0 +1,30 @@
+stages:
+  - lint
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+lint_codigo:
+  stage: lint
+  before_script:
+    - python3 -m venv .venv_ci || true
+    - |
+      if [ -f .venv_ci/bin/pip ]; then
+        .venv_ci/bin/pip install --upgrade pip
+        .venv_ci/bin/pip install flake8==7.5.0 black==26.10.1
+      else
+        python3 -m pip install --user --break-system-packages flake8==7.5.0 black==26.10.1 || python3 -m pip install --user flake8==7.5.0 black==26.10.1
+      fi
+  script:
+    - |
+      if [ -f .venv_ci/bin/python ]; then
+        PY=".venv_ci/bin/python"
+      else
+        PY="python3"
+      fi
+      $PY -m black --check --line-length 125 app.py src/
+      $PY -m flake8 app.py src/

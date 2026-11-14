@@ -2,10 +2,11 @@ import sys
 import os
 
 # Garante que o Python encontre os módulos do seu projeto
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
 from src.bot.engine import MotorDialogo
 from src.prompts.system_prompt_base import SYSTEM_INSTRUCTION
+
 
 def iniciar_chat_terminal():
     print("=== Terminal de Validação Socrática ===")
@@ -22,7 +23,7 @@ def iniciar_chat_terminal():
     while True:
         pergunta = input("Aluno: ")
 
-        if pergunta.lower().strip() == 'sair':
+        if pergunta.lower().strip() == "sair":
             print("Encerrando o teste...")
             break
 
@@ -32,5 +33,6 @@ def iniciar_chat_terminal():
         print(f"\nProfessor Agente:\n{resposta}\n")
         print("-" * 50)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     iniciar_chat_terminal()
