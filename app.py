@@ -19,6 +19,30 @@ st.set_page_config(page_title="IAplace - Professor Agente", page_icon="🎓", la
 
 MENSAGEM_BOAS_VINDAS = {"role": "assistant", "content": "Olá! Sou o **IAplace**. O que vamos estudar hoje?"}
 
+TOPICOS_ESTUDO = [
+    "Automático",
+    "Lógica de Programação e Variáveis",
+    "Estruturas Condicionais e Laços",
+    "Vetores e Matrizes",
+    "Funções e Recursividade",
+    "Estruturas de Dados",
+    "Programação Orientada a Objetos",
+]
+
+
+def montar_system_prompt():
+    """
+    Adapta a instrução do sistema ao tópico/módulo de estudo selecionado (Issue 1.1.5).
+    """
+    topico = st.session_state.get("tema_selecionado", "Automático")
+    if topico == "Automático":
+        return SYSTEM_INSTRUCTION
+    return (
+        f"{SYSTEM_INSTRUCTION}\n\n"
+        f"Módulo/tópico de estudo selecionado pelo aluno: {topico}. "
+        "Direcione suas perguntas reflexivas e conceitos considerando esse tópico."
+    )
+
 
 def inicializar_motor_dialogo():
     """
@@ -26,7 +50,7 @@ def inicializar_motor_dialogo():
     Retorna a tupla (motor, mensagem_erro).
     """
     try:
-        motor = MotorDialogo(system_prompt=SYSTEM_INSTRUCTION)
+        motor = MotorDialogo(system_prompt=montar_system_prompt())
         return motor, None
     except Exception as erro:
         return None, str(erro)
@@ -37,12 +61,27 @@ def resetar_motor_sessao():
     Limpa o contexto da conversa atual no motor ou reinicializa a instância.
     """
     if st.session_state.motor_dialogo is not None and hasattr(st.session_state.motor_dialogo, "limpar_contexto"):
+        st.session_state.motor_dialogo.system_prompt = montar_system_prompt()
         st.session_state.motor_dialogo.limpar_contexto()
         st.session_state.erro_motor = None
     else:
         motor_criado, erro_inicializacao = inicializar_motor_dialogo()
         st.session_state.motor_dialogo = motor_criado
         st.session_state.erro_motor = erro_inicializacao
+
+
+def limpar_historico_chat():
+    """
+    Remove as mensagens da conversa atual e reinicia o contexto da IA (Issue 1.1.5).
+    """
+    if st.session_state.conversa_atual_id is not None:
+        st.session_state.conversas_salvas = [
+            c for c in st.session_state.conversas_salvas if c["id"] != st.session_state.conversa_atual_id
+        ]
+        st.session_state.conversa_atual_id = None
+
+    st.session_state.mensagens = [dict(MENSAGEM_BOAS_VINDAS)]
+    resetar_motor_sessao()
 
 
 def salvar_conversa_atual():
@@ -174,6 +213,26 @@ with coluna_menu:
     st.markdown("### Seja Bem-vindo(a) ao IAplace!")
     st.divider()
 
+    st.markdown("#### 📚 Tópico de Estudo")
+    indice_topico = (
+        TOPICOS_ESTUDO.index(st.session_state.tema_selecionado)
+        if st.session_state.tema_selecionado in TOPICOS_ESTUDO
+        else 0
+    )
+    topico_escolhido = st.selectbox(
+        "Selecione o tópico ou módulo:",
+        options=TOPICOS_ESTUDO,
+        index=indice_topico,
+        disabled=st.session_state.processando,
+        label_visibility="collapsed",
+    )
+    if topico_escolhido != st.session_state.tema_selecionado:
+        st.session_state.tema_selecionado = topico_escolhido
+        resetar_motor_sessao()
+        st.rerun()
+
+    st.divider()
+
     st.markdown("#### 📂 Suas Conversas")
     if not st.session_state.conversas_salvas:
         st.caption("Nenhuma conversa anterior nesta sessão.")
@@ -200,10 +259,14 @@ with coluna_menu:
         resetar_motor_sessao()
         st.rerun()
 
+    if st.button("🗑️ Limpar Histórico", use_container_width=True, disabled=st.session_state.processando):
+        limpar_historico_chat()
+        st.rerun()
+
     st.divider()
 
     # Espaçamento antes do medidor de tokens
-    st.markdown("<br>" * 10, unsafe_allow_html=True)
+    st.markdown("<br>" * 4, unsafe_allow_html=True)
 
     st.markdown("#### Tokens Restantes")
     porcentagem_tokens = max(0.0, min(1.0, st.session_state.tokens_restantes / 15000))
@@ -241,8 +304,12 @@ with coluna_chat:
             st.session_state.processando = False
             st.rerun()
 
+    if st.session_state.tokens_restantes <= 0:
+        st.warning("⚠️ Seu saldo de tokens deste mês acabou. O envio de novas mensagens está bloqueado.")
+
     entrada_do_usuario = st.chat_input(
-        "Digite sua dúvida aqui (ex: Como funciona um laço for?)", disabled=st.session_state.processando
+        "Digite sua dúvida aqui (ex: Como funciona um laço for?)",
+        disabled=st.session_state.processando or st.session_state.tokens_restantes <= 0,
     )
 
     if entrada_do_usuario:
