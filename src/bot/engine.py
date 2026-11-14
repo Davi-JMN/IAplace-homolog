@@ -32,10 +32,20 @@ class MotorDialogo:
         self.chat = self._criar_sessao_chat()
 
     def _criar_sessao_chat(self):
-        config = types.GenerateContentConfig(
-            system_instruction=self.system_prompt,
-            temperature=self.temperature,
-        )
+        try:
+            config = types.GenerateContentConfig(
+                system_instruction=self.system_prompt,
+                temperature=self.temperature,
+                max_output_tokens=300,
+                thinking_config=types.ThinkingConfig(thinking_budget=0),
+            )
+        except Exception:
+            config = types.GenerateContentConfig(
+                system_instruction=self.system_prompt,
+                temperature=self.temperature,
+                max_output_tokens=300,
+            )
+
         return self.client.chats.create(
             model=self.model_name,
             config=config,
@@ -114,6 +124,9 @@ class MotorDialogo:
 
                 if (eh_429 or eh_503) and tentativa < self.max_retries:
                     tempo_espera = self.backoff_base * (2**tentativa)
+                    print(
+                        f"[MotorDialogo] Tentativa {tentativa + 1} falhou ({erro}). " f"Retentando em {tempo_espera:.1f}s..."
+                    )
                     time.sleep(tempo_espera)
                     continue
 
@@ -141,3 +154,72 @@ class MotorDialogo:
             "texto": "⚠️ Estamos processando muitos estudos no momento, tente mais tarde de novo.",
             "tokens": 0,
         }
+
+    def enviar_mensagem_stream(self, mensagem: str, resultado_meta: dict | None = None):
+        """Envia a mensagem em fluxo (streaming) para reduzir o tempo de espera na tela."""
+        if resultado_meta is None:
+            resultado_meta = {}
+        resultado_meta["tokens"] = 0
+
+        if not mensagem or not mensagem.strip():
+            yield "Por favor, digite uma dúvida ou trecho de código para começarmos."
+            return
+
+        for tentativa in range(self.max_retries + 1):
+            inicio = time.perf_counter()
+            tokens_gastos = 0
+            iniciou_envio = False
+
+            try:
+                for chunk in self.chat.send_message_stream(mensagem):
+                    tokens_chunk = self._extrair_tokens(chunk)
+                    if tokens_chunk > 0:
+                        tokens_gastos = tokens_chunk
+
+                    texto_chunk = getattr(chunk, "text", "") or ""
+                    if texto_chunk:
+                        iniciou_envio = True
+                        yield texto_chunk
+
+                self.total_tokens_sessao += tokens_gastos
+                resultado_meta["tokens"] = tokens_gastos
+                duracao = time.perf_counter() - inicio
+                print(f"[MotorDialogo] Resposta concluída em {duracao:.2f}s ({tokens_gastos} tokens).")
+
+                if not iniciou_envio:
+                    yield "⚠️ Não recebi uma resposta válida do assistente. Tente reformular sua dúvida."
+                return
+
+            except Exception as erro:
+                eh_429 = self._eh_erro_rate_limit(erro)
+                eh_503 = self._eh_erro_indisponibilidade(erro)
+
+                if not iniciou_envio and (eh_429 or eh_503) and tentativa < self.max_retries:
+                    tempo_espera = self.backoff_base * (2**tentativa)
+                    print(
+                        f"[MotorDialogo] Tentativa {tentativa + 1} falhou ({erro}). " f"Retentando em {tempo_espera:.1f}s..."
+                    )
+                    time.sleep(tempo_espera)
+                    continue
+
+                if iniciou_envio:
+                    self.total_tokens_sessao += tokens_gastos
+                    resultado_meta["tokens"] = tokens_gastos
+                    yield f"\n\n⚠️ A conexão foi interrompida durante a resposta: {erro}"
+                    return
+
+                if eh_429:
+                    yield "⚠️ Estamos processando muitos estudos no momento, tente mais tarde de novo."
+                    return
+
+                if eh_503:
+                    yield (
+                        "⚠️ O servidor do assistente está temporariamente indisponível por alta demanda. "
+                        "Aguarde alguns instantes e tente novamente."
+                    )
+                    return
+
+                yield f"⚠️ Não foi possível processar sua solicitação no momento. Detalhe técnico: {erro}"
+                return
+
+        yield "⚠️ Estamos processando muitos estudos no momento, tente mais tarde de novo."

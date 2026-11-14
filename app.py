@@ -19,6 +19,30 @@ st.set_page_config(page_title="IAplace - Professor Agente", page_icon="🎓", la
 
 MENSAGEM_BOAS_VINDAS = {"role": "assistant", "content": "Olá! Sou o **IAplace**. O que vamos estudar hoje?"}
 
+TOPICOS_ESTUDO = [
+    "Automático",
+    "Lógica de Programação e Variáveis",
+    "Estruturas Condicionais e Laços",
+    "Vetores e Matrizes",
+    "Funções e Recursividade",
+    "Estruturas de Dados",
+    "Programação Orientada a Objetos",
+]
+
+
+def montar_system_prompt():
+    """
+    Adapta a instrução do sistema ao tópico/módulo de estudo selecionado (Issue 1.1.5).
+    """
+    topico = st.session_state.get("tema_selecionado", "Automático")
+    if topico == "Automático":
+        return SYSTEM_INSTRUCTION
+    return (
+        f"{SYSTEM_INSTRUCTION}\n\n"
+        f"Módulo/tópico de estudo selecionado pelo aluno: {topico}. "
+        "Direcione suas perguntas reflexivas e conceitos considerando esse tópico."
+    )
+
 
 def inicializar_motor_dialogo():
     """
@@ -26,7 +50,7 @@ def inicializar_motor_dialogo():
     Retorna a tupla (motor, mensagem_erro).
     """
     try:
-        motor = MotorDialogo(system_prompt=SYSTEM_INSTRUCTION)
+        motor = MotorDialogo(system_prompt=montar_system_prompt())
         return motor, None
     except Exception as erro:
         return None, str(erro)
@@ -37,12 +61,27 @@ def resetar_motor_sessao():
     Limpa o contexto da conversa atual no motor ou reinicializa a instância.
     """
     if st.session_state.motor_dialogo is not None and hasattr(st.session_state.motor_dialogo, "limpar_contexto"):
+        st.session_state.motor_dialogo.system_prompt = montar_system_prompt()
         st.session_state.motor_dialogo.limpar_contexto()
         st.session_state.erro_motor = None
     else:
         motor_criado, erro_inicializacao = inicializar_motor_dialogo()
         st.session_state.motor_dialogo = motor_criado
         st.session_state.erro_motor = erro_inicializacao
+
+
+def limpar_historico_chat():
+    """
+    Remove as mensagens da conversa atual e reinicia o contexto da IA (Issue 1.1.5).
+    """
+    if st.session_state.conversa_atual_id is not None:
+        st.session_state.conversas_salvas = [
+            c for c in st.session_state.conversas_salvas if c["id"] != st.session_state.conversa_atual_id
+        ]
+        st.session_state.conversa_atual_id = None
+
+    st.session_state.mensagens = [dict(MENSAGEM_BOAS_VINDAS)]
+    resetar_motor_sessao()
 
 
 def salvar_conversa_atual():
@@ -105,62 +144,57 @@ def carregar_estilos(caminho_do_arquivo):
             st.markdown(f"<style>{arquivo.read()}</style>", unsafe_allow_html=True)
 
 
-def chamar_servico_backend(motor, pergunta_usuario):
+def transmitir_ia_com_timeout(motor, pergunta_usuario, resultado_meta, status_placeholder, limite_segundos=20):
     """
-    Envia a mensagem para a instância ativa do MotorDialogo no back-end.
-    Garante retorno padronizado no formato {"texto": str, "tokens": int}.
+    Executa a chamada em fluxo (streaming) ao back-end aplicando o timeout do Risco T02 (EAP 1.3.6).
     """
     if motor is None:
-        return {
-            "texto": (
-                "⚠️ O motor de diálogo não foi inicializado. "
-                "Verifique se o arquivo `.env` contém a `GEMINI_API_KEY` válida."
-            ),
-            "tokens": 0,
-        }
+        resultado_meta["tokens"] = 0
+        status_placeholder.empty()
+        yield (
+            ":material/warning: O motor de diálogo não foi inicializado. "
+            "Verifique se o arquivo `.env` contém a `GEMINI_API_KEY` válida."
+        )
+        return
 
-    resultado = motor.enviar_mensagem(pergunta_usuario)
-    if isinstance(resultado, dict):
-        return {
-            "texto": resultado.get("texto", ""),
-            "tokens": resultado.get("tokens", 0),
-        }
-    return {"texto": str(resultado), "tokens": 0}
-
-
-def consultar_ia_com_timeout(motor, pergunta_usuario, limite_segundos=25):
-    """
-    Executa a chamada ao back-end aplicando o gatilho de timeout do Risco T02.
-    """
+    inicio = time.perf_counter()
+    iterador = iter(motor.enviar_mensagem_stream(pergunta_usuario, resultado_meta))
     executor = ThreadPoolExecutor(max_workers=1)
-    tarefa = executor.submit(chamar_servico_backend, motor, pergunta_usuario)
+    primeiro_chunk = True
+
     try:
-        return tarefa.result(timeout=limite_segundos)
+        while True:
+            tempo_restante = limite_segundos - (time.perf_counter() - inicio)
+            if tempo_restante <= 0:
+                raise FuturoTimeoutError()
+
+            tarefa = executor.submit(next, iterador)
+            try:
+                pedaco = tarefa.result(timeout=tempo_restante)
+            except StopIteration:
+                break
+
+            if primeiro_chunk:
+                status_placeholder.empty()
+                primeiro_chunk = False
+
+            yield pedaco
+
     except FuturoTimeoutError:
-        return {
-            "texto": (
-                f"⚠️ **Tempo limite excedido (timeout):** A resposta demorou mais de "
-                f"{limite_segundos} segundos para ser processada. Tente simplificar sua pergunta ou "
-                "dividi-la em partes menores."
-            ),
-            "tokens": 0,
-        }
+        status_placeholder.empty()
+        resultado_meta["timeout"] = True
+        resultado_meta["tokens"] = 0
+        yield (
+            f"\n\n:material/warning: **Tempo limite excedido (timeout):** A resposta demorou mais de "
+            f"{limite_segundos} segundos para ser processada. Tente simplificar sua pergunta ou "
+            "dividi-la em partes menores."
+        )
     except Exception as erro:
-        return {
-            "texto": f"⚠️ Ocorreu um erro inesperado ao consultar o assistente: `{erro}`",
-            "tokens": 0,
-        }
+        status_placeholder.empty()
+        resultado_meta["tokens"] = 0
+        yield f"\n\n:material/warning: Ocorreu um erro inesperado ao consultar o assistente: `{erro}`"
     finally:
         executor.shutdown(wait=False)
-
-
-def gerar_fluxo_resposta(texto_completo):
-    """
-    Gera a saída em fluxo (streaming) para o st.write_stream (EAP 1.3.6).
-    """
-    for palavra in texto_completo.split(" "):
-        yield palavra + " "
-        time.sleep(0.02)
 
 
 # Carrega o CSS customizado
@@ -174,16 +208,35 @@ with coluna_menu:
     st.markdown("### Seja Bem-vindo(a) ao IAplace!")
     st.divider()
 
-    st.markdown("#### 📂 Suas Conversas")
+    st.markdown("#### :material/menu_book: Tópico de Estudo")
+    indice_topico = (
+        TOPICOS_ESTUDO.index(st.session_state.tema_selecionado) if st.session_state.tema_selecionado in TOPICOS_ESTUDO else 0
+    )
+    topico_escolhido = st.selectbox(
+        "Selecione o tópico ou módulo:",
+        options=TOPICOS_ESTUDO,
+        index=indice_topico,
+        disabled=st.session_state.processando,
+        label_visibility="collapsed",
+    )
+    if topico_escolhido != st.session_state.tema_selecionado:
+        st.session_state.tema_selecionado = topico_escolhido
+        resetar_motor_sessao()
+        st.rerun()
+
+    st.divider()
+
+    st.markdown("#### :material/history: Suas Conversas")
     if not st.session_state.conversas_salvas:
         st.caption("Nenhuma conversa anterior nesta sessão.")
     else:
         for conversa in st.session_state.conversas_salvas:
             eh_ativa = conversa["id"] == st.session_state.conversa_atual_id
-            prefixo = "💬" if eh_ativa else "📝"
+            icone_conversa = ":material/chat_bubble:" if eh_ativa else ":material/article:"
             if st.button(
-                f"{prefixo} {conversa['titulo']}",
+                conversa["titulo"],
                 key=f"btn_conversa_{conversa['id']}",
+                icon=icone_conversa,
                 use_container_width=True,
                 disabled=st.session_state.processando,
             ):
@@ -193,17 +246,32 @@ with coluna_menu:
                 resetar_motor_sessao()
                 st.rerun()
 
-    if st.button("➕ Nova Conversa", type="primary", use_container_width=True, disabled=st.session_state.processando):
+    if st.button(
+        "Nova Conversa",
+        type="primary",
+        icon=":material/edit_square:",
+        use_container_width=True,
+        disabled=st.session_state.processando,
+    ):
         salvar_conversa_atual()
         st.session_state.conversa_atual_id = None
         st.session_state.mensagens = [dict(MENSAGEM_BOAS_VINDAS)]
         resetar_motor_sessao()
         st.rerun()
 
+    if st.button(
+        "Limpar Histórico",
+        icon=":material/delete_sweep:",
+        use_container_width=True,
+        disabled=st.session_state.processando,
+    ):
+        limpar_historico_chat()
+        st.rerun()
+
     st.divider()
 
     # Espaçamento antes do medidor de tokens
-    st.markdown("<br>" * 10, unsafe_allow_html=True)
+    st.markdown("<br>" * 4, unsafe_allow_html=True)
 
     st.markdown("#### Tokens Restantes")
     porcentagem_tokens = max(0.0, min(1.0, st.session_state.tokens_restantes / 15000))
@@ -226,23 +294,39 @@ with coluna_chat:
 
         if st.session_state.processando:
             ultima_pergunta = st.session_state.mensagens[-1]["content"]
+            resultado_meta = {"tokens": 0, "timeout": False}
             with st.chat_message("assistant"):
-                with st.spinner("Analisando sua dúvida e preparando a explicação..."):
-                    resultado_ia = consultar_ia_com_timeout(
-                        st.session_state.motor_dialogo, ultima_pergunta, limite_segundos=25
+                status_placeholder = st.empty()
+                status_placeholder.caption("⏳ Analisando sua dúvida e preparando a explicação...")
+                texto_resposta = st.write_stream(
+                    transmitir_ia_com_timeout(
+                        st.session_state.motor_dialogo,
+                        ultima_pergunta,
+                        resultado_meta,
+                        status_placeholder,
+                        limite_segundos=20,
                     )
-                texto_resposta = resultado_ia["texto"]
-                tokens_gastos = resultado_ia["tokens"]
-                st.write_stream(gerar_fluxo_resposta(texto_resposta))
+                )
 
+            if resultado_meta.get("timeout"):
+                resetar_motor_sessao()
+
+            tokens_gastos = resultado_meta.get("tokens", 0)
             st.session_state.tokens_restantes = max(0, st.session_state.tokens_restantes - tokens_gastos)
-            st.session_state.mensagens.append({"role": "assistant", "content": texto_resposta})
+            st.session_state.mensagens.append({"role": "assistant", "content": str(texto_resposta)})
             salvar_conversa_atual()
             st.session_state.processando = False
             st.rerun()
 
+    if st.session_state.tokens_restantes <= 0:
+        st.warning(
+            "Seu saldo de tokens deste mês acabou. O envio de novas mensagens está bloqueado.",
+            icon=":material/block:",
+        )
+
     entrada_do_usuario = st.chat_input(
-        "Digite sua dúvida aqui (ex: Como funciona um laço for?)", disabled=st.session_state.processando
+        "Digite sua dúvida aqui (ex: Como funciona um laço for?)",
+        disabled=st.session_state.processando or st.session_state.tokens_restantes <= 0,
     )
 
     if entrada_do_usuario:
