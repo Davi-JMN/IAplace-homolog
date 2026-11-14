@@ -215,9 +215,7 @@ with coluna_menu:
 
     st.markdown("#### 📚 Tópico de Estudo")
     indice_topico = (
-        TOPICOS_ESTUDO.index(st.session_state.tema_selecionado)
-        if st.session_state.tema_selecionado in TOPICOS_ESTUDO
-        else 0
+        TOPICOS_ESTUDO.index(st.session_state.tema_selecionado) if st.session_state.tema_selecionado in TOPICOS_ESTUDO else 0
     )
     topico_escolhido = st.selectbox(
         "Selecione o tópico ou módulo:",
