@@ -2,11 +2,12 @@ import sys
 import os
 
 # Adiciona a raiz do projeto ao sys.path para garantir que as importações funcionam no terminal
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
 # Importações limpas e modulares seguindo a arquitetura do Módulo 2
 from src.bot.engine import MotorDialogo
 from src.prompts.system_prompt_base import SYSTEM_INSTRUCTION
+
 
 def executar_teste_memoria():
     print("=== Iniciando Teste do Motor de Diálogo (Multi-turn Context) ===")
@@ -56,5 +57,6 @@ def executar_teste_memoria():
     else:
         print("Falha: O histórico não está a ser devidamente armazenado.")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     executar_teste_memoria()
