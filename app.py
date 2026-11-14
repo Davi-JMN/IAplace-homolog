@@ -144,62 +144,56 @@ def carregar_estilos(caminho_do_arquivo):
             st.markdown(f"<style>{arquivo.read()}</style>", unsafe_allow_html=True)
 
 
-def chamar_servico_backend(motor, pergunta_usuario):
+def transmitir_ia_com_timeout(motor, pergunta_usuario, resultado_meta, status_placeholder, limite_segundos=20):
     """
-    Envia a mensagem para a instância ativa do MotorDialogo no back-end.
-    Garante retorno padronizado no formato {"texto": str, "tokens": int}.
+    Executa a chamada em fluxo (streaming) ao back-end aplicando o timeout do Risco T02 (EAP 1.3.6).
     """
     if motor is None:
-        return {
-            "texto": (
-                "⚠️ O motor de diálogo não foi inicializado. "
-                "Verifique se o arquivo `.env` contém a `GEMINI_API_KEY` válida."
-            ),
-            "tokens": 0,
-        }
+        resultado_meta["tokens"] = 0
+        status_placeholder.empty()
+        yield (
+            "⚠️ O motor de diálogo não foi inicializado. " "Verifique se o arquivo `.env` contém a `GEMINI_API_KEY` válida."
+        )
+        return
 
-    resultado = motor.enviar_mensagem(pergunta_usuario)
-    if isinstance(resultado, dict):
-        return {
-            "texto": resultado.get("texto", ""),
-            "tokens": resultado.get("tokens", 0),
-        }
-    return {"texto": str(resultado), "tokens": 0}
-
-
-def consultar_ia_com_timeout(motor, pergunta_usuario, limite_segundos=25):
-    """
-    Executa a chamada ao back-end aplicando o gatilho de timeout do Risco T02.
-    """
+    inicio = time.perf_counter()
+    iterador = iter(motor.enviar_mensagem_stream(pergunta_usuario, resultado_meta))
     executor = ThreadPoolExecutor(max_workers=1)
-    tarefa = executor.submit(chamar_servico_backend, motor, pergunta_usuario)
+    primeiro_chunk = True
+
     try:
-        return tarefa.result(timeout=limite_segundos)
+        while True:
+            tempo_restante = limite_segundos - (time.perf_counter() - inicio)
+            if tempo_restante <= 0:
+                raise FuturoTimeoutError()
+
+            tarefa = executor.submit(next, iterador)
+            try:
+                pedaco = tarefa.result(timeout=tempo_restante)
+            except StopIteration:
+                break
+
+            if primeiro_chunk:
+                status_placeholder.empty()
+                primeiro_chunk = False
+
+            yield pedaco
+
     except FuturoTimeoutError:
-        return {
-            "texto": (
-                f"⚠️ **Tempo limite excedido (timeout):** A resposta demorou mais de "
-                f"{limite_segundos} segundos para ser processada. Tente simplificar sua pergunta ou "
-                "dividi-la em partes menores."
-            ),
-            "tokens": 0,
-        }
+        status_placeholder.empty()
+        resultado_meta["timeout"] = True
+        resultado_meta["tokens"] = 0
+        yield (
+            f"\n\n⚠️ **Tempo limite excedido (timeout):** A resposta demorou mais de "
+            f"{limite_segundos} segundos para ser processada. Tente simplificar sua pergunta ou "
+            "dividi-la em partes menores."
+        )
     except Exception as erro:
-        return {
-            "texto": f"⚠️ Ocorreu um erro inesperado ao consultar o assistente: `{erro}`",
-            "tokens": 0,
-        }
+        status_placeholder.empty()
+        resultado_meta["tokens"] = 0
+        yield f"\n\n⚠️ Ocorreu um erro inesperado ao consultar o assistente: `{erro}`"
     finally:
         executor.shutdown(wait=False)
-
-
-def gerar_fluxo_resposta(texto_completo):
-    """
-    Gera a saída em fluxo (streaming) para o st.write_stream (EAP 1.3.6).
-    """
-    for palavra in texto_completo.split(" "):
-        yield palavra + " "
-        time.sleep(0.02)
 
 
 # Carrega o CSS customizado
@@ -287,17 +281,26 @@ with coluna_chat:
 
         if st.session_state.processando:
             ultima_pergunta = st.session_state.mensagens[-1]["content"]
+            resultado_meta = {"tokens": 0, "timeout": False}
             with st.chat_message("assistant"):
-                with st.spinner("Analisando sua dúvida e preparando a explicação..."):
-                    resultado_ia = consultar_ia_com_timeout(
-                        st.session_state.motor_dialogo, ultima_pergunta, limite_segundos=25
+                status_placeholder = st.empty()
+                status_placeholder.caption("⏳ Analisando sua dúvida e preparando a explicação...")
+                texto_resposta = st.write_stream(
+                    transmitir_ia_com_timeout(
+                        st.session_state.motor_dialogo,
+                        ultima_pergunta,
+                        resultado_meta,
+                        status_placeholder,
+                        limite_segundos=20,
                     )
-                texto_resposta = resultado_ia["texto"]
-                tokens_gastos = resultado_ia["tokens"]
-                st.write_stream(gerar_fluxo_resposta(texto_resposta))
+                )
 
+            if resultado_meta.get("timeout"):
+                resetar_motor_sessao()
+
+            tokens_gastos = resultado_meta.get("tokens", 0)
             st.session_state.tokens_restantes = max(0, st.session_state.tokens_restantes - tokens_gastos)
-            st.session_state.mensagens.append({"role": "assistant", "content": texto_resposta})
+            st.session_state.mensagens.append({"role": "assistant", "content": str(texto_resposta)})
             salvar_conversa_atual()
             st.session_state.processando = False
             st.rerun()
