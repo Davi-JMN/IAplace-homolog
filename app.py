@@ -15,17 +15,9 @@ from src.bot.engine import MotorDialogo
 from src.prompts.system_prompt_base import SYSTEM_INSTRUCTION
 
 # Configuração inicial da página
-st.set_page_config(
-    page_title="IAplace - Professor Agente",
-    page_icon="🎓",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
+st.set_page_config(page_title="IAplace - Professor Agente", page_icon="🎓", layout="wide", initial_sidebar_state="collapsed")
 
-MENSAGEM_BOAS_VINDAS = {
-    "role": "assistant",
-    "content": "Olá! Sou o **IAplace**. O que vamos estudar hoje?"
-}
+MENSAGEM_BOAS_VINDAS = {"role": "assistant", "content": "Olá! Sou o **IAplace**. O que vamos estudar hoje?"}
 
 
 def inicializar_motor_dialogo():
@@ -44,10 +36,7 @@ def resetar_motor_sessao():
     """
     Limpa o contexto da conversa atual no motor ou reinicializa a instância.
     """
-    if (
-            st.session_state.motor_dialogo is not None
-            and hasattr(st.session_state.motor_dialogo, "limpar_contexto")
-    ):
+    if st.session_state.motor_dialogo is not None and hasattr(st.session_state.motor_dialogo, "limpar_contexto"):
         st.session_state.motor_dialogo.limpar_contexto()
         st.session_state.erro_motor = None
     else:
@@ -61,18 +50,12 @@ def salvar_conversa_atual():
     Persiste a conversa ativa em st.session_state.conversas_salvas caso haja
     pelo menos uma interação do aluno.
     """
-    mensagens_usuario = [
-        m["content"] for m in st.session_state.mensagens if m["role"] == "user"
-    ]
+    mensagens_usuario = [m["content"] for m in st.session_state.mensagens if m["role"] == "user"]
     if not mensagens_usuario:
         return
 
     primeira_pergunta = mensagens_usuario[0].strip()
-    titulo = (
-        primeira_pergunta[:28] + "..."
-        if len(primeira_pergunta) > 28
-        else primeira_pergunta
-    )
+    titulo = primeira_pergunta[:28] + "..." if len(primeira_pergunta) > 28 else primeira_pergunta
     copia_mensagens = [dict(m) for m in st.session_state.mensagens]
 
     if st.session_state.conversa_atual_id is None:
@@ -170,6 +153,7 @@ def consultar_ia_com_timeout(motor, pergunta_usuario, limite_segundos=25):
     finally:
         executor.shutdown(wait=False)
 
+
 def gerar_fluxo_resposta(texto_completo):
     """
     Gera a saída em fluxo (streaming) para o st.write_stream (EAP 1.3.6).
@@ -198,10 +182,10 @@ with coluna_menu:
             eh_ativa = conversa["id"] == st.session_state.conversa_atual_id
             prefixo = "💬" if eh_ativa else "📝"
             if st.button(
-                    f"{prefixo} {conversa['titulo']}",
-                    key=f"btn_conversa_{conversa['id']}",
-                    use_container_width=True,
-                    disabled=st.session_state.processando,
+                f"{prefixo} {conversa['titulo']}",
+                key=f"btn_conversa_{conversa['id']}",
+                use_container_width=True,
+                disabled=st.session_state.processando,
             ):
                 salvar_conversa_atual()
                 st.session_state.conversa_atual_id = conversa["id"]
@@ -209,12 +193,7 @@ with coluna_menu:
                 resetar_motor_sessao()
                 st.rerun()
 
-    if st.button(
-            "➕ Nova Conversa",
-            type="primary",
-            use_container_width=True,
-            disabled=st.session_state.processando
-    ):
+    if st.button("➕ Nova Conversa", type="primary", use_container_width=True, disabled=st.session_state.processando):
         salvar_conversa_atual()
         st.session_state.conversa_atual_id = None
         st.session_state.mensagens = [dict(MENSAGEM_BOAS_VINDAS)]
@@ -250,35 +229,24 @@ with coluna_chat:
             with st.chat_message("assistant"):
                 with st.spinner("Analisando sua dúvida e preparando a explicação..."):
                     resultado_ia = consultar_ia_com_timeout(
-                        st.session_state.motor_dialogo,
-                        ultima_pergunta,
-                        limite_segundos=25
+                        st.session_state.motor_dialogo, ultima_pergunta, limite_segundos=25
                     )
                 texto_resposta = resultado_ia["texto"]
                 tokens_gastos = resultado_ia["tokens"]
                 st.write_stream(gerar_fluxo_resposta(texto_resposta))
 
-            st.session_state.tokens_restantes = max(
-                0, st.session_state.tokens_restantes - tokens_gastos
-            )
-            st.session_state.mensagens.append({
-                "role": "assistant",
-                "content": texto_resposta
-            })
+            st.session_state.tokens_restantes = max(0, st.session_state.tokens_restantes - tokens_gastos)
+            st.session_state.mensagens.append({"role": "assistant", "content": texto_resposta})
             salvar_conversa_atual()
             st.session_state.processando = False
             st.rerun()
 
     entrada_do_usuario = st.chat_input(
-        "Digite sua dúvida aqui (ex: Como funciona um laço for?)",
-        disabled=st.session_state.processando
+        "Digite sua dúvida aqui (ex: Como funciona um laço for?)", disabled=st.session_state.processando
     )
 
     if entrada_do_usuario:
-        st.session_state.mensagens.append({
-            "role": "user",
-            "content": entrada_do_usuario
-        })
+        st.session_state.mensagens.append({"role": "user", "content": entrada_do_usuario})
         salvar_conversa_atual()
         st.session_state.processando = True
         st.rerun()

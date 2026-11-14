@@ -10,12 +10,12 @@ load_dotenv()
 
 class MotorDialogo:
     def __init__(
-            self,
-            system_prompt: str = SYSTEM_INSTRUCTION,
-            model_name: str = "gemini-3.6-flash",
-            temperature: float = 0.2,
-            max_retries: int = 2,
-            backoff_base: float = 1.5,
+        self,
+        system_prompt: str = SYSTEM_INSTRUCTION,
+        model_name: str = "gemini-3.6-flash",
+        temperature: float = 0.2,
+        max_retries: int = 2,
+        backoff_base: float = 1.5,
     ):
         api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
@@ -113,7 +113,7 @@ class MotorDialogo:
                 eh_503 = self._eh_erro_indisponibilidade(erro)
 
                 if (eh_429 or eh_503) and tentativa < self.max_retries:
-                    tempo_espera = self.backoff_base * (2 ** tentativa)
+                    tempo_espera = self.backoff_base * (2**tentativa)
                     time.sleep(tempo_espera)
                     continue
 

@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from google import genai
 
+
 def testar_conexao_gemini():
     # 1. Carrega as variáveis de ambiente do arquivo .env
     load_dotenv()
@@ -27,7 +28,7 @@ def testar_conexao_gemini():
         )
 
         # Atualização: Usando a API de Chat e o modelo gemini-3.6-flash
-        chat = client.chats.create(model='gemini-3.6-flash')
+        chat = client.chats.create(model="gemini-3.6-flash")
         resposta = chat.send_message(prompt)
 
         print("--- Resposta do Professor Agente ---")
@@ -36,6 +37,7 @@ def testar_conexao_gemini():
 
     except Exception as e:
         print(f"Ocorreu um erro na requisição: {e}")
+
 
 if __name__ == "__main__":
     testar_conexao_gemini()
