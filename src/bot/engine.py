@@ -14,8 +14,8 @@ class MotorDialogo:
             system_prompt: str = SYSTEM_INSTRUCTION,
             model_name: str = "gemini-3.6-flash",
             temperature: float = 0.2,
-            max_retries: int = 3,
-            backoff_base: float = 2.0,
+            max_retries: int = 2,
+            backoff_base: float = 1.5,
     ):
         api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
