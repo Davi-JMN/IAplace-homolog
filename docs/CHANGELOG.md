@@ -24,3 +24,11 @@ Neste documento registramos as alterações relevantes do projeto, decisões arq
 * **Impacto:** O motor agora consome a instrução de forma independente, aplicando o Princípio da Responsabilidade Única (SOLID).
 * **Responsável:** @DaviJ (Davi José Miranda)
 * **Vínculo:** Merge Request #11 (Issue #22 completa e fechada)
+
+### 4. Adicionado e Alterado (Escopo e Planejamento do Módulo 3)
+
+* **Mudança:** Decomposição e inclusão dos pacotes de trabalho `1.4.2.1` (Estágio de Linting no CI/CD), `1.4.2.2` (Testes Automatizados e Mocks no CI/CD), `1.4.4.1` (Documentação de Arquitetura e Guia do Usuário) e `1.4.4.2` (Documentação de Sprint Review) na Estrutura Analítica do Projeto (`EAP.md`) e no GitLab Board.
+* **Motivo:** Adequação do backlog às entregas obrigatórias das Frentes 1, 2 e 3 do Módulo 3 (Execução Ágil, Sprints e Automação CI/CD), garantindo cobertura formal para análise estática de código, testes de regressão do prompt com isolamento da API (mocks/fixtures) e documentação técnica e ágil.
+* **Impacto:** Acréscimo de 11 horas no esforço total estimado da Sprint do Módulo 3 (distribuídas entre FrontEnd/SM, Backend/QA e PO), definição de dependências bloqueantes entre tarefas no board e formalização dos artefatos de arquitetura (`Mermaid`) e revisão da Sprint.
+* **Responsável:** João Vitor Marques (`@joao` — Scrum Master)
+* **Vínculo:** Issues `#30`, `#31`, `#32`, `#33` e Merge Request de atualização da EAP.
