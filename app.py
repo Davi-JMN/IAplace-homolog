@@ -4,7 +4,7 @@ import sys
 import time
 import streamlit as st
 
-# pra garantir que a raiz do nosso projeto esteja no sys.path independente de onde o streamlit for executado
+# Garante que a raiz do projeto esteja no sys.path independente de onde o Streamlit for executado
 raiz_projeto = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if os.path.isdir(os.path.join(raiz_projeto, "src")) and raiz_projeto not in sys.path:
     sys.path.insert(0, raiz_projeto)
@@ -14,7 +14,7 @@ elif os.getcwd() not in sys.path:
 from src.bot.engine import MotorDialogo
 from src.prompts.system_prompt_base import SYSTEM_INSTRUCTION
 
-# Configuro o início da página aqui
+# Configuração inicial da página
 st.set_page_config(
     page_title="IAplace - Professor Agente",
     page_icon="🎓",
@@ -40,13 +40,74 @@ def inicializar_motor_dialogo():
         return None, str(erro)
 
 
-# aqui inicio as variaveis da sessao se nao existirem ainda
+def resetar_motor_sessao():
+    """
+    Limpa o contexto da conversa atual no motor ou reinicializa a instância.
+    """
+    if (
+            st.session_state.motor_dialogo is not None
+            and hasattr(st.session_state.motor_dialogo, "limpar_contexto")
+    ):
+        st.session_state.motor_dialogo.limpar_contexto()
+        st.session_state.erro_motor = None
+    else:
+        motor_criado, erro_inicializacao = inicializar_motor_dialogo()
+        st.session_state.motor_dialogo = motor_criado
+        st.session_state.erro_motor = erro_inicializacao
+
+
+def salvar_conversa_atual():
+    """
+    Persiste a conversa ativa em st.session_state.conversas_salvas caso haja
+    pelo menos uma interação do aluno.
+    """
+    mensagens_usuario = [
+        m["content"] for m in st.session_state.mensagens if m["role"] == "user"
+    ]
+    if not mensagens_usuario:
+        return
+
+    primeira_pergunta = mensagens_usuario[0].strip()
+    titulo = (
+        primeira_pergunta[:28] + "..."
+        if len(primeira_pergunta) > 28
+        else primeira_pergunta
+    )
+    copia_mensagens = [dict(m) for m in st.session_state.mensagens]
+
+    if st.session_state.conversa_atual_id is None:
+        st.session_state.contador_conversas += 1
+        novo_id = st.session_state.contador_conversas
+        st.session_state.conversa_atual_id = novo_id
+        st.session_state.conversas_salvas.insert(
+            0,
+            {
+                "id": novo_id,
+                "titulo": titulo,
+                "mensagens": copia_mensagens,
+            },
+        )
+    else:
+        for conversa in st.session_state.conversas_salvas:
+            if conversa["id"] == st.session_state.conversa_atual_id:
+                conversa["titulo"] = titulo
+                conversa["mensagens"] = copia_mensagens
+                break
+
+
+# Inicialização das variáveis de estado da sessão (Issue #8)
 if "tokens_restantes" not in st.session_state:
     st.session_state.tokens_restantes = 12500
 if "tema_selecionado" not in st.session_state:
     st.session_state.tema_selecionado = "Automático"
 if "mensagens" not in st.session_state:
-    st.session_state.mensagens = [MENSAGEM_BOAS_VINDAS]
+    st.session_state.mensagens = [dict(MENSAGEM_BOAS_VINDAS)]
+if "conversas_salvas" not in st.session_state:
+    st.session_state.conversas_salvas = []
+if "conversa_atual_id" not in st.session_state:
+    st.session_state.conversa_atual_id = None
+if "contador_conversas" not in st.session_state:
+    st.session_state.contador_conversas = 0
 if "processando" not in st.session_state:
     st.session_state.processando = False
 if "motor_dialogo" not in st.session_state:
@@ -55,7 +116,6 @@ if "motor_dialogo" not in st.session_state:
     st.session_state.erro_motor = erro_inicializacao
 
 
-# aqui eh a funcao qu eu carrego o css que ta no arquivo estilos.css
 def carregar_estilos(caminho_do_arquivo):
     if os.path.exists(caminho_do_arquivo):
         with open(caminho_do_arquivo, "r", encoding="utf-8") as arquivo:
@@ -65,35 +125,50 @@ def carregar_estilos(caminho_do_arquivo):
 def chamar_servico_backend(motor, pergunta_usuario):
     """
     Envia a mensagem para a instância ativa do MotorDialogo no back-end.
+    Garante retorno padronizado no formato {"texto": str, "tokens": int}.
     """
     if motor is None:
-        return (
-            "⚠️ O motor de diálogo não foi inicializado. "
-            "Verifique se o arquivo `.env` contém a `GEMINI_API_KEY` válida."
-        )
-    return motor.enviar_mensagem(pergunta_usuario)
+        return {
+            "texto": (
+                "⚠️ O motor de diálogo não foi inicializado. "
+                "Verifique se o arquivo `.env` contém a `GEMINI_API_KEY` válida."
+            ),
+            "tokens": 0,
+        }
+
+    resultado = motor.enviar_mensagem(pergunta_usuario)
+    if isinstance(resultado, dict):
+        return {
+            "texto": resultado.get("texto", ""),
+            "tokens": resultado.get("tokens", 0),
+        }
+    return {"texto": str(resultado), "tokens": 0}
 
 
-def consultar_ia_com_timeout(motor, pergunta_usuario, limite_segundos=10):
+def consultar_ia_com_timeout(motor, pergunta_usuario, limite_segundos=25):
     """
-    Executa a chamada ao back-end aplicando o gatilho de 10s do Risco T02.
+    Executa a chamada ao back-end aplicando o gatilho de timeout do Risco T02.
     """
     executor = ThreadPoolExecutor(max_workers=1)
     tarefa = executor.submit(chamar_servico_backend, motor, pergunta_usuario)
     try:
-        resposta = tarefa.result(timeout=limite_segundos)
-        return resposta
+        return tarefa.result(timeout=limite_segundos)
     except FuturoTimeoutError:
-        return (
-            "⚠️ **Tempo limite excedido (timeout):** A resposta demorou mais de "
-            "10 segundos para ser processada. Tente simplificar sua pergunta ou "
-            "dividi-la em partes menores."
-        )
+        return {
+            "texto": (
+                f"⚠️ **Tempo limite excedido (timeout):** A resposta demorou mais de "
+                f"{limite_segundos} segundos para ser processada. Tente simplificar sua pergunta ou "
+                "dividi-la em partes menores."
+            ),
+            "tokens": 0,
+        }
     except Exception as erro:
-        return f"⚠️ Ocorreu um erro inesperado ao consultar o assistente: `{erro}`"
+        return {
+            "texto": f"⚠️ Ocorreu um erro inesperado ao consultar o assistente: `{erro}`",
+            "tokens": 0,
+        }
     finally:
         executor.shutdown(wait=False)
-
 
 def gerar_fluxo_resposta(texto_completo):
     """
@@ -104,45 +179,51 @@ def gerar_fluxo_resposta(texto_completo):
         time.sleep(0.02)
 
 
-# puxo o css
+# Carrega o CSS customizado
 carregar_estilos("assets/estilos.css")
 
-# layout da tela com as 3 colunas e a proporção pra cada uma
+# Layout da tela com 3 colunas
 coluna_chat, coluna_margem, coluna_menu = st.columns([7.5, 0.5, 2])
 
-# parte menu (direita)
+# Menu lateral (direita)
 with coluna_menu:
     st.markdown("### Seja Bem-vindo(a) ao IAplace!")
     st.divider()
 
-    # parte das conversas (desabilitadas durante o processamento)
     st.markdown("#### 📂 Suas Conversas")
-    st.button(
-        "📝 Aula 01: Laços For",
-        use_container_width=True,
-        disabled=st.session_state.processando
-    )
-    st.button(
-        "📝 Dúvida: Matrizes em Java",
-        use_container_width=True,
-        disabled=st.session_state.processando
-    )
+    if not st.session_state.conversas_salvas:
+        st.caption("Nenhuma conversa anterior nesta sessão.")
+    else:
+        for conversa in st.session_state.conversas_salvas:
+            eh_ativa = conversa["id"] == st.session_state.conversa_atual_id
+            prefixo = "💬" if eh_ativa else "📝"
+            if st.button(
+                    f"{prefixo} {conversa['titulo']}",
+                    key=f"btn_conversa_{conversa['id']}",
+                    use_container_width=True,
+                    disabled=st.session_state.processando,
+            ):
+                salvar_conversa_atual()
+                st.session_state.conversa_atual_id = conversa["id"]
+                st.session_state.mensagens = [dict(m) for m in conversa["mensagens"]]
+                resetar_motor_sessao()
+                st.rerun()
 
     if st.button(
-        "➕ Nova Conversa",
-        type="primary",
-        use_container_width=True,
-        disabled=st.session_state.processando
+            "➕ Nova Conversa",
+            type="primary",
+            use_container_width=True,
+            disabled=st.session_state.processando
     ):
-        st.session_state.mensagens = [MENSAGEM_BOAS_VINDAS]
-        motor_criado, erro_inicializacao = inicializar_motor_dialogo()
-        st.session_state.motor_dialogo = motor_criado
-        st.session_state.erro_motor = erro_inicializacao
+        salvar_conversa_atual()
+        st.session_state.conversa_atual_id = None
+        st.session_state.mensagens = [dict(MENSAGEM_BOAS_VINDAS)]
+        resetar_motor_sessao()
         st.rerun()
 
     st.divider()
 
-    # pra deixar o token mais embaixo
+    # Espaçamento antes do medidor de tokens
     st.markdown("<br>" * 10, unsafe_allow_html=True)
 
     st.markdown("#### Tokens Restantes")
@@ -150,11 +231,10 @@ with coluna_menu:
     st.progress(porcentagem_tokens)
     st.caption(f"Você ainda tem **{st.session_state.tokens_restantes:,}** tokens neste mês.")
 
-# parte chat (esquerda)
+# Área principal do chat (esquerda)
 with coluna_chat:
     st.markdown("## Tire suas dúvidas...")
 
-    # exibo o alerta caso a chave da API nao tenha carregado na inicializacao
     if st.session_state.get("erro_motor"):
         st.error(f"Falha ao conectar com o back-end: {st.session_state.erro_motor}")
 
@@ -165,26 +245,30 @@ with coluna_chat:
             with st.chat_message(mensagem["role"]):
                 st.markdown(mensagem["content"])
 
-        # se tiver uma pergunta aguardando resposta, exibo spinner e faz o fluxo
         if st.session_state.processando:
             ultima_pergunta = st.session_state.mensagens[-1]["content"]
             with st.chat_message("assistant"):
                 with st.spinner("Analisando sua dúvida e preparando a explicação..."):
-                    resposta_ia = consultar_ia_com_timeout(
+                    resultado_ia = consultar_ia_com_timeout(
                         st.session_state.motor_dialogo,
                         ultima_pergunta,
-                        limite_segundos=10
+                        limite_segundos=25
                     )
-                st.write_stream(gerar_fluxo_resposta(resposta_ia))
+                texto_resposta = resultado_ia["texto"]
+                tokens_gastos = resultado_ia["tokens"]
+                st.write_stream(gerar_fluxo_resposta(texto_resposta))
 
+            st.session_state.tokens_restantes = max(
+                0, st.session_state.tokens_restantes - tokens_gastos
+            )
             st.session_state.mensagens.append({
                 "role": "assistant",
-                "content": resposta_ia
+                "content": texto_resposta
             })
+            salvar_conversa_atual()
             st.session_state.processando = False
             st.rerun()
 
-    # barra de digitacao no rodape
     entrada_do_usuario = st.chat_input(
         "Digite sua dúvida aqui (ex: Como funciona um laço for?)",
         disabled=st.session_state.processando
@@ -195,5 +279,6 @@ with coluna_chat:
             "role": "user",
             "content": entrada_do_usuario
         })
+        salvar_conversa_atual()
         st.session_state.processando = True
         st.rerun()
