@@ -10,4 +10,5 @@ exclude =
     venv,
     .venv,
     build,
-    dist
+    dist,
+    .venv_ci
