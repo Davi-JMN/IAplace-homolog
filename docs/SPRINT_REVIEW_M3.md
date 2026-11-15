@@ -22,8 +22,8 @@ Abaixo está as entregas vinculadas à Milestone 3, organizadas pelas três fren
 | Issue | Pacote EAP | Entrega | Responsável | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | `#7` | `1.1.2` | Área de Chat e Input do Usuário (`st.chat_message` e `st.chat_input`) | `@joao` | Concluído |
-| `#8` | `1.1.3` | Gerenciamento de `st.session_state` para persistência do histórico da sessão | `@joao` | Concluído |
-| `#9` | `1.3.2` | Montagem do Payload de Contexto e integração entre Frontend e API Gemini | `@DaviJ` | Concluído |
+| `#8` | `1.1.3` | Gerenciamento de `st.session_state` para persistência do histórico da sessão | `@DaviJ` | Concluído |
+| `#9` | `1.3.2` | Montagem do Payload de Contexto e integração entre Frontend e API Gemini | `@Sam` | Concluído |
 | `#10` | `1.2.2` | Módulo Pedagógico: Sintaxe e Lógica Básica (regras socráticas) | `@Sam` | Concluído |
 
 ### Frente 2: Automação CI/CD no GitLab (`.gitlab-ci.yml`)
@@ -44,16 +44,16 @@ Abaixo está as entregas vinculadas à Milestone 3, organizadas pelas três fren
 
 ## 3. Métricas de Esforço e Distribuição da Equipe
 
-Pra garantir um ritmo sustentável e equilibrar a carga de trabalho, a divisão das tarefas considerou não apenas a contagem de *commits*, mas a **complexidade técnica**, a **especialidade de cada papel** e a **revisão cruzada de Merge Requests (Peer Review)**:
+Pra garantir um ritmo sustentável e equilibrar a carga de trabalho, a divisão das tarefas considerou não apenas a contagem de *commits*, mas a **complexidade técnica**, a **especialidade de cada papel** e a **revisão cruzada de Merge Requests (Peer Review)**. Além disso issues do módulo 4 também foram feitas e adiantadas:
 
 | Integrante | Papel Principal | Issues Entregues | Esforço Estimado | Esforço Realizado | Revisões (MRs) |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| **João Vitor Marques** (`@joao`) | Scrum Master & Dev FrontEnd | `#7`, `#8`, `#33` | 8h | 8h | MRs de Backend/Docs |
-| **Davi José Miranda** (`@DaviJ`) | Dev Backend & QA | `#9`, `#11`, `#30`, `#31` | 12h | 12h | MRs de FrontEnd/Prompt |
-| **Samuel Brum** (`@Sam`) | Product Owner & Dev Backend | `#10`, `#32` | 5h | 6h | MRs de FrontEnd/CI-CD |
-| **Total da Sprint** | — | **9 Issues Técnicas/Docs + 5 Riscos** | **25h** | **26h** | **100% revisados** |
+| **João Vitor Marques** (`@joao`) | Scrum Master & Dev FrontEnd | `#7`, `#12`, `#13`, `#24`, `#33` | ??h | ??h | MRs de Backend/Docs |
+| **Davi José Miranda** (`@DaviJ`) | Dev Backend & QA | `#8`, `#11`, `#23`, `#28`, `#29`, `#30`, `#31` |??h | ??h | MRs de FrontEnd/Prompt |
+| **Samuel Brum** (`@Sam`) | Product Owner & Dev Backend | `#9`, `#10`, `#32` | ??h | ??h | MRs de FrontEnd/CI-CD |
+| **Total da Sprint** | — | **?? Issues Técnicas/Docs + 5 Riscos** | **??h** | **??h** | **100% revisados** |
 
-### Justificativa da Distribuição e Colaboração
+### Justificativa da Distribuição e Colaboração do Módulo 3
 * **Backend e Automação CI/CD (`@DaviJ`):** Concentrou maior carga horária estimada (`12h`) devido à alta complexidade técnica de configurar o pipeline `.gitlab-ci.yml`, isolar chamadas externas à API do Gemini via *mocks/fixtures* e estruturar os testes automatizados de regressão do prompt.
 * **Interface e Gestão Ágil (`@joao`):** Assumiu `8h` focadas na experiência do usuário em Streamlit (fluxo de mensagens e manutenção de contexto via `session_state`), além da condução do GitLab Board, controle de dependências bloqueantes entre issues e consolidação da revisão da Sprint.
 * **Engenharia de Prompt e Arquitetura (`@Sam`):** Assumiu `5h` diretas em issues de definição do comportamento pedagógico de Sintaxe/Lógica (`#10`) e documentação arquitetural/guia de uso (`#32`), atuando também continuamente na validação dos critérios de aceite dos Merge Requests como Product Owner.
