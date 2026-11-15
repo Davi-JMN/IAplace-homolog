@@ -48,9 +48,9 @@ Pra garantir um ritmo sustentável e equilibrar a carga de trabalho, a divisão 
 
 | Integrante | Papel Principal | Issues Entregues | Esforço Estimado | Esforço Realizado | Revisões (MRs) |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| **João Vitor Marques** (`@joao`) | Scrum Master & Dev FrontEnd | `#7`, `#12`, `#13`, `#24`, `#33` | ??h | ??h | MRs de Backend/Docs |
-| **Davi José Miranda** (`@DaviJ`) | Dev Backend & QA | `#8`, `#11`, `#23`, `#28`, `#29`, `#30`, `#31` |??h | ??h | MRs de FrontEnd/Prompt |
-| **Samuel Brum** (`@Sam`) | Product Owner & Dev Backend | `#9`, `#10`, `#32` | ??h | ??h | MRs de FrontEnd/CI-CD |
+| **João Vitor Marques** (`@joao`) | Scrum Master & Dev FrontEnd | `#7`, `#12`, `#13`, `#24`, `#33` | ??h | ??h | MRs de FrontEnd/Docs |
+| **Davi José Miranda** (`@DaviJ`) | Dev Backend & QA | `#8`, `#11`, `#23`, `#28`, `#29`, `#30`, `#31` |??h | ??h | MRs de BackEnd/CI-CD |
+| **Samuel Brum** (`@Sam`) | Product Owner & Dev Backend | `#9`, `#10`, `#32` | ??h | ??h | MRs de BackEnd/Prompt/Docs |
 | **Total da Sprint** | — | **?? Issues Técnicas/Docs + 5 Riscos** | **??h** | **??h** | **100% revisados** |
 
 ### Justificativa da Distribuição e Colaboração do Módulo 3
