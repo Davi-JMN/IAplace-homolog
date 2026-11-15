@@ -46,11 +46,7 @@ class MotorDialogo:
                 max_output_tokens=300,
             )
 
-        return self.client.chats.create(
-            model=self.model_name,
-            config=config,
-            history=history if history else []
-        )
+        return self.client.chats.create(model=self.model_name, config=config, history=history if history else [])
 
     def limpar_contexto(self, historico_previo=None) -> None:
         """Reinicia o histórico da conversa e zera o contador de tokens da sessão."""
@@ -236,13 +232,8 @@ class MotorDialogo:
             # Ignora a mensagem inicial de boas-vindas do assistente para não poluir o contexto da LLM
             if msg["role"] == "assistant" and "Olá! Sou o IAplace" in msg["content"]:
                 continue
-                
+
             papel = "user" if msg["role"] == "user" else "model"
-            payload_gemini.append(
-                types.Content(
-                    role=papel,
-                    parts=[types.Part.from_text(text=msg["content"])]
-                )
-            )
+            payload_gemini.append(types.Content(role=papel, parts=[types.Part.from_text(text=msg["content"])]))
         print(f"[DEBUG Payload] Total de mensagens empacotadas para o Gemini: {len(payload_gemini)}")
         return payload_gemini

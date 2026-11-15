@@ -62,12 +62,12 @@ def resetar_motor_sessao():
     """
     # 1. É aqui que o método estático do engine.py deve ser chamado!
     historico_formatado = MotorDialogo.formatar_payload_historico(st.session_state.mensagens)
-    
+
     try:
         # 2. Instancia o motor e passa o histórico formatado
         motor = MotorDialogo(system_prompt=montar_system_prompt())
         motor.limpar_contexto(historico_previo=historico_formatado)
-        
+
         st.session_state.motor_dialogo = motor
         st.session_state.erro_motor = None
     except Exception as erro:
