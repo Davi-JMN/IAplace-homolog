@@ -31,7 +31,7 @@ class MotorDialogo:
         self.client = genai.Client(api_key=api_key)
         self.chat = self._criar_sessao_chat()
 
-    def _criar_sessao_chat(self):
+    def _criar_sessao_chat(self, history=None):
         try:
             config = types.GenerateContentConfig(
                 system_instruction=self.system_prompt,
@@ -46,14 +46,11 @@ class MotorDialogo:
                 max_output_tokens=300,
             )
 
-        return self.client.chats.create(
-            model=self.model_name,
-            config=config,
-        )
+        return self.client.chats.create(model=self.model_name, config=config, history=history if history else [])
 
-    def limpar_contexto(self) -> None:
+    def limpar_contexto(self, historico_previo=None) -> None:
         """Reinicia o histórico da conversa e zera o contador de tokens da sessão."""
-        self.chat = self._criar_sessao_chat()
+        self.chat = self._criar_sessao_chat(history=historico_previo)
         self.total_tokens_sessao = 0
 
     def obter_historico(self):
@@ -223,3 +220,20 @@ class MotorDialogo:
                 return
 
         yield "⚠️ Estamos processando muitos estudos no momento, tente mais tarde de novo."
+
+    @staticmethod
+    def formatar_payload_historico(mensagens_streamlit):
+        """
+        Issue 1.3.2: Pega o histórico armazenado pelo Streamlit e o formata
+        no padrão de payload exigido pela API do Gemini.
+        """
+        payload_gemini = []
+        for msg in mensagens_streamlit:
+            # Ignora a mensagem inicial de boas-vindas do assistente para não poluir o contexto da LLM
+            if msg["role"] == "assistant" and "Olá! Sou o IAplace" in msg["content"]:
+                continue
+
+            papel = "user" if msg["role"] == "user" else "model"
+            payload_gemini.append(types.Content(role=papel, parts=[types.Part.from_text(text=msg["content"])]))
+        print(f"[DEBUG Payload] Total de mensagens empacotadas para o Gemini: {len(payload_gemini)}")
+        return payload_gemini

@@ -58,16 +58,20 @@ def inicializar_motor_dialogo():
 
 def resetar_motor_sessao():
     """
-    Limpa o contexto da conversa atual no motor ou reinicializa a instância.
+    Reinicia o motor aplicando o payload do histórico atual do Streamlit.
     """
-    if st.session_state.motor_dialogo is not None and hasattr(st.session_state.motor_dialogo, "limpar_contexto"):
-        st.session_state.motor_dialogo.system_prompt = montar_system_prompt()
-        st.session_state.motor_dialogo.limpar_contexto()
+    # 1. É aqui que o método estático do engine.py deve ser chamado!
+    historico_formatado = MotorDialogo.formatar_payload_historico(st.session_state.mensagens)
+
+    try:
+        # 2. Instancia o motor e passa o histórico formatado
+        motor = MotorDialogo(system_prompt=montar_system_prompt())
+        motor.limpar_contexto(historico_previo=historico_formatado)
+
+        st.session_state.motor_dialogo = motor
         st.session_state.erro_motor = None
-    else:
-        motor_criado, erro_inicializacao = inicializar_motor_dialogo()
-        st.session_state.motor_dialogo = motor_criado
-        st.session_state.erro_motor = erro_inicializacao
+    except Exception as erro:
+        st.session_state.erro_motor = str(erro)
 
 
 def limpar_historico_chat():
