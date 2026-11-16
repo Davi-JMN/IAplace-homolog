@@ -54,9 +54,9 @@ Pra garantir um ritmo sustentável e equilibrar a carga de trabalho, a divisão 
 | **Total da Sprint** | — | **11 Issues Técnicas/Docs + 6 Riscos** | **27h 15min** | **28h 45min** | **100% revisados** |
 
 ### Justificativa da Distribuição e Colaboração do Módulo 3
-* **Backend e Automação CI/CD (`@DaviJ`):** Concentrou maior carga horária estimada (`12h`) devido à alta complexidade técnica de configurar o pipeline `.gitlab-ci.yml`, isolar chamadas externas à API do Gemini via *mocks/fixtures* e estruturar os testes automatizados de regressão do prompt.
-* **Interface e Gestão Ágil (`@joao`):** Assumiu `8h` focadas na experiência do usuário em Streamlit (fluxo de mensagens e manutenção de contexto via `session_state`), além da condução do GitLab Board, controle de dependências bloqueantes entre issues e consolidação da revisão da Sprint.
-* **Engenharia de Prompt e Arquitetura (`@Sam`):** Assumiu `5h` diretas em issues de definição do comportamento pedagógico de Sintaxe/Lógica (`#10`) e documentação arquitetural/guia de uso (`#32`), atuando também continuamente na validação dos critérios de aceite dos Merge Requests como Product Owner.
+- **Backend e Automação CI/CD (`@DaviJ`):** Concentrou maior carga horária estimada (`12h 15min`, realizados `10h 15min`) devido à alta complexidade técnica de configurar o pipeline `.gitlab-ci.yml`, isolar chamadas externas à API do Gemini via *mocks/fixtures*, estruturar os testes automatizados de regressão do prompt e implementar a persistência de sessão (`#8`).
+- **Interface e Gestão Ágil (`@joao`):** Assumiu `8h` estimadas (`7h 30min` realizados) focadas na experiência do usuário em Streamlit (`#7`), adiantamento de melhorias visuais (`#12`, `#13`), condução do GitLab Board, controle de dependências bloqueantes entre issues e consolidação da revisão da Sprint (`#33`).
+- **Engenharia de Prompt e Arquitetura (`@Sam`):** Assumiu `7h` estimadas (`11h` realizados devido ao aprofundamento na integração e documentação) na montagem do payload de contexto (`#9`), definição do comportamento pedagógico de Sintaxe/Lógica (`#10`) e documentação arquitetural/guia de uso (`#32`), atuando também na validação dos critérios de aceite dos Merge Requests como Product Owner.
 
 ---
 
@@ -84,6 +84,10 @@ Durante a execução do Módulo 3, os riscos mapeados foram tratados diretamente
 * Iniciar a configuração do `.gitlab-ci.yml` e dos testes de regressão ainda mais cedo na Sprint para reduzir o acúmulo de validações nos dias finais.
 
 ### Próximos Passos (Módulo 4)
-1. Configurar o ambiente de homologação e deploy contínuo (`1.4.3`).
-2. Expandir o core pedagógico para os módulos de **Estruturas de Dados e Árvores** (`1.2.3`) e **Processamento de Matrizes** (`1.2.4`).
-3. Implementar camadas adicionais de filtros *Anti-Prompt Injection* (`1.2.5`) e validação de nível de ajuda (`1.2.6`).
+1. **Módulos Avançados de Didática (`#14` — `1.2.3` e `1.2.4`):** Expandir o core pedagógico para os módulos de **Estruturas de Dados e Árvores** e **Processamento de Matrizes** (`4h`).
+2. **Filtros de Segurança e Validação (`#15` — `1.2.5` e `1.2.6`):** Implementar camadas adicionais de filtros *Anti-Prompt Injection* e validação do nível de ajuda socrática (`3h`).
+3. **Exceções, Retry e Rate Limit (`#16` — `1.3.3` e `1.3.4`):** Implementar tratamento robusto de exceções HTTP/timeout e política de *backoff/retry* para limites de requisições da API Gemini (`4h`).
+4. **Parser e Otimização da Resposta (`#17` — `1.3.5` e `1.3.6`):** Refinar a formatação de saída (blocos de código e fórmulas) e habilitar o *streaming* de respostas para reduzir a latência percebida (`3h`).
+5. **Ambiente de Homologação (`#18` — `1.4.3`):** Configurar e publicar o ambiente de deploy contínuo da aplicação (`2h`).
+6. **Apresentação e Review Final (`#19` — `1.4.5`):** Consolidar a entrega final do projeto, revisar o repositório e preparar a apresentação para a banca/professor (`3h`).
+7. **Monitoramento de Risco de Escopo (`#26` — `[Risco E01]`):** Acompanhar ativamente o risco de **Sobrecarga e Atraso nas Entregas** durante a reta final de conclusão do projeto.
