@@ -4,7 +4,7 @@
 * **Repositório:** `cemig-02` (`gps-projetos-integradores`)
 * **Milestone:** Módulo 3: Execução Ágil e CI/CD
 * **Período da Sprint:** 20/10/2026 a 16/11/2026
-* **Data da Review:** 14/11/2026
+* **Data da Review:** 16/11/2026
 * **Participantes:** Davi José Miranda (`@DaviJ`), João Vitor Marques (`@joao`), Samuel Brum (`@Sam`)
 
 ---
