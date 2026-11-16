@@ -48,10 +48,10 @@ Pra garantir um ritmo sustentável e equilibrar a carga de trabalho, a divisão 
 
 | Integrante | Papel Principal | Issues Entregues | Esforço Estimado | Esforço Realizado | Revisões (MRs) |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| **João Vitor Marques** (`@joao`) | Scrum Master & Dev FrontEnd | `#7`, `#12`, `#13`, `#24`, `#33` | ??h | ??h | MRs de FrontEnd/Docs |
-| **Davi José Miranda** (`@DaviJ`) | Dev Backend & QA | `#8`, `#11`, `#23`, `#28`, `#29`, `#30`, `#31` |??h | ??h | MRs de BackEnd/CI-CD |
-| **Samuel Brum** (`@Sam`) | Product Owner & Dev Backend | `#9`, `#10`, `#32` | ??h | ??h | MRs de BackEnd/Prompt/Docs |
-| **Total da Sprint** | — | **?? Issues Técnicas/Docs + 5 Riscos** | **??h** | **??h** | **100% revisados** |
+| **João Vitor Marques** (`@joao`) | Scrum Master & Dev FrontEnd | `#7`, `#12`, `#13`, `#24`, `#33` | 8h | 7h 30min | MRs de FrontEnd/Docs |
+| **Davi José Miranda** (`@DaviJ`) | Dev Backend & QA | `#8`, `#11`, `#23`, `#28`, `#29`, `#30`, `#31` |12h 15min | 10h 15min | MRs de BackEnd/CI-CD |
+| **Samuel Brum** (`@Sam`) | Product Owner & Dev Backend | `#9`, `#10`, `#25`, `#27`, `#32` | 7h | 11h | MRs de BackEnd/Prompt/Docs |
+| **Total da Sprint** | — | **11 Issues Técnicas/Docs + 6 Riscos** | **27h 15min** | **28h 45min** | **100% revisados** |
 
 ### Justificativa da Distribuição e Colaboração do Módulo 3
 * **Backend e Automação CI/CD (`@DaviJ`):** Concentrou maior carga horária estimada (`12h`) devido à alta complexidade técnica de configurar o pipeline `.gitlab-ci.yml`, isolar chamadas externas à API do Gemini via *mocks/fixtures* e estruturar os testes automatizados de regressão do prompt.
@@ -87,4 +87,3 @@ Durante a execução do Módulo 3, os riscos mapeados foram tratados diretamente
 1. Configurar o ambiente de homologação e deploy contínuo (`1.4.3`).
 2. Expandir o core pedagógico para os módulos de **Estruturas de Dados e Árvores** (`1.2.3`) e **Processamento de Matrizes** (`1.2.4`).
 3. Implementar camadas adicionais de filtros *Anti-Prompt Injection* (`1.2.5`) e validação de nível de ajuda (`1.2.6`).
-```
