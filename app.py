@@ -72,6 +72,8 @@ def resetar_motor_sessao():
         st.session_state.erro_motor = None
     except Exception as erro:
         st.session_state.erro_motor = str(erro)
+    except Exception as erro:
+        st.session_state.erro_motor = str(erro)
 
 
 def limpar_historico_chat():
