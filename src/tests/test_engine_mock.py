@@ -117,3 +117,52 @@ def test_resiliencia_recupera_falha_transitoria_503(ambiente_mockado):
     assert resultado["texto"] == "Vamos analisar por partes."
     assert resultado["tokens"] == 95
     assert mock_chat.send_message.call_count == 2
+
+
+    @patch("src.bot.engine.time.sleep")
+@patch("src.bot.engine.genai.Client")
+def test_resiliencia_erro_500_e_timeout(mock_client_cls, mock_sleep, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "chave-teste-mock")
+    mock_chat = MagicMock()
+    mock_client_cls.return_value.chats.create.return_value = mock_chat
+
+    mock_chat.send_message.side_effect = RuntimeError("500 INTERNAL server error")
+    motor = MotorDialogo(max_retries=1, backoff_base=0.1)
+    resultado_500 = motor.enviar_mensagem("Explique ponteiros")
+    assert "falha interna" in resultado_500["texto"].lower()
+    assert resultado_500["tokens"] == 0
+
+    mock_chat.send_message.side_effect = TimeoutError("Connection timeout")
+    resultado_timeout = motor.enviar_mensagem("Explique recursão")
+    assert "tempo limite" in resultado_timeout["texto"].lower()
+    assert resultado_timeout["tokens"] == 0
+
+
+@patch("src.bot.engine.genai.Client")
+def test_parser_markdown_e_latex_fecha_blocos_abertos(mock_client_cls, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "chave-teste-mock")
+    motor = MotorDialogo()
+
+    texto_quebrado = "Veja o código:\n```python\nx = 10\nE a fórmula:\n\$\$x^2 + y^2"
+    texto_corrigido = motor.formatar_resposta_markdown(texto_quebrado)
+
+    assert texto_corrigido.count("```") == 2
+    assert texto_corrigido.count("$$") == 2
+
+
+@patch("src.bot.engine.genai.Client")
+def test_streaming_envia_trechos_e_contabiliza_tokens(mock_client_cls, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "chave-teste-mock")
+    mock_chat = MagicMock()
+    mock_client_cls.return_value.chats.create.return_value = mock_chat
+
+    chunk1 = MagicMock(text="Olá, ", usage_metadata=None)
+    chunk2 = MagicMock(text="vamos estudar!", usage_metadata=MagicMock(total_token_count=42))
+    mock_chat.send_message_stream.return_value = iter([chunk1, chunk2])
+
+    motor = MotorDialogo()
+    trechos = list(motor.enviar_mensagem_stream("Oi"))
+
+    assert trechos == ["Olá, ", "vamos estudar!"]
+    assert motor.ultimos_tokens_turno == 42
+    assert motor.total_tokens_sessao == 42
