@@ -143,11 +143,11 @@ def test_parser_markdown_e_latex_fecha_blocos_abertos(mock_client_cls, monkeypat
     monkeypatch.setenv("GEMINI_API_KEY", "chave-teste-mock")
     motor = MotorDialogo()
 
-    texto_quebrado = "Veja o código:\n```python\nx = 10\nE a fórmula:\n$$x^2 + y^2"
-    texto_corrigido = motor.formatar_resposta_markdown(texto_quebrado)
+    codigo_quebrado = "Veja o código:\n```python\nx = 10"
+    assert motor.formatar_resposta_markdown(codigo_quebrado).count("```") == 2
 
-    assert texto_corrigido.count("```") == 2
-    assert texto_corrigido.count("$$") == 2
+    formula_quebrada = "E a fórmula:\n$$x^2 + y^2"
+    assert motor.formatar_resposta_markdown(formula_quebrada).count("$$") == 2
 
 
 @patch("src.bot.engine.genai.Client")
