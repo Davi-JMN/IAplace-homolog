@@ -1,6 +1,6 @@
 # Relatório Final de Gestão — Projeto IAplace
 
-* **Projeto:** IAplace (Agente Educacional Socrático)
+* **Projeto:** IAplace
 * **Disciplina:** Gestão de Projetos de Software (GPS)
 * **Repositório:** `cefet-gps-2026 / cemig-02`
 * **Data de Fechamento:** Dezembro de 2026
@@ -37,7 +37,6 @@ O rastreamento de tempo foi gerenciado nas *Issues* do GitLab via comandos `/est
 | **Módulo 4:** Conclusão e Apresentação | 11 | 11 | 27h | Xh | X% |
 | **Total Geral do Projeto** | **35** | **35** | **74h** | **Xh** | **X%** |
 
-*(Nota: O Módulo 4 contempla 10 issues de entrega técnica/documental e 1 issue de monitoramento contínuo de risco `#26`.)*
 
 ### 2.2. Comparativo Visual de Esforço por Módulo
 
@@ -59,9 +58,9 @@ Módulo 4 (Conclusão)    | Est: 27h [██████████████
 
 | Integrante | Papel Principal | Horas Estimadas | Horas Registradas (`/spend`) | Principais Frentes Atuantes |
 | :--- | :--- | :---: | :---: | :--- |
-| **João Vitor Marques (`@joao`)** | Scrum Master & Dev FrontEnd | Xh | Xh | Interface Streamlit (`#4`, `#12`, `#13`), gestão de *Milestones*, MRs, Matriz de Riscos (`#21`) e relatórios finais (`#35`). |
-| **Davi José Miranda (`@DaviJ`)** | Dev Backend & QA | Xh | Xh | Integração Gemini API (`#6`, `#22`), migração `google.genai`, tratamento `HTTP 503` e pipeline CI/CD (`#30`, `#31`). |
-| **Samuel Brum (`@Sam`)** | Product Owner & Dev Backend | Xh | Xh | Engenharia de *System Prompt* (`#5`), módulos didáticos (`#14`), filtros anti-*jailbreak* (`#15`) e documentação de arquitetura (`#32`). |
+| **João Vitor Marques (`@joao`)** | Scrum Master & Dev FrontEnd | 19h | Xh | Interface Streamlit (`#4`, `#12`, `#13`), gestão de *Milestones*, MRs, Matriz de Riscos (`#21`) e relatórios finais (`#35`). |
+| **Davi José Miranda (`@DaviJ`)** | Dev Backend & QA | 32h | Xh | Integração Gemini API (`#6`, `#22`), migração `google.genai`, tratamento `HTTP 503` e pipeline CI/CD (`#30`, `#31`). |
+| **Samuel Brum (`@Sam`)** | Product Owner & Dev Backend | 23h | 27h | Engenharia de *System Prompt* (`#5`), módulos didáticos (`#14`), filtros anti-*jailbreak* (`#15`) e documentação de arquitetura (`#32`). |
 
 ### 2.4. Análise de Variação de Esforço
 * **Subestimação Pontual no Módulo 2 (+18,75%):** O consumo de `19h` frente às `16h` estimadas decorreu da refatoração arquitetural do `System Prompt` e da necessidade de migrar a biblioteca `google.generativeai` para `google.genai` após erros de compatibilidade (`HTTP 404`).

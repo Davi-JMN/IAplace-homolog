@@ -1,6 +1,6 @@
 # Retrospectiva Pós-Morte — Projeto IAplace
 
-* **Projeto:** IAplace (Assistente Educacional Socrático)
+* **Projeto:** IAplace
 * **Repositório:** `cefet-gps-2026 / cemig-02` (GitLab)
 * **Período Avaliado:** Semestre 2026.2 (Módulos 1 a 4)
 * **Equipe:** João Vitor Marques (`@joao`), Davi José Miranda (`@DaviJ`) e Samuel Brum (`@Sam`)
@@ -47,13 +47,13 @@
 ## 4. Autoavaliação de Maturidade da Equipe
 
 ### João Vitor Marques (`@joao`) — Scrum Master & Dev FrontEnd
-* **Nível de Maturidade:** 4 / 5 (Consolidado)
-* **Colaboração, Prazos e Autonomia:** Ao longo do semestre, desenvolvi autonomia para estruturar o fluxo ágil no GitLab (proteção de branches, *Milestones*, gestão proativa de riscos e rastreabilidade documental) e conduzir o frontend em Streamlit. A colaboração com o time funcionou de forma direta na resolução de bloqueios técnicos, e os prazos dos marcos foram respeitados, tendo como principal lição a importância de manter o ritmo contínuo de apontamento de métricas até o último dia de entrega.
+* **Nível de Maturidade:** 5 / 5 
+* **Colaboração, Prazos e Autonomia:** Ao longo do semestre aprendi a estruturar o fluxo ágil no GitLab (proteção de branches, *Milestones*, gestão proativa de riscos e rastreabilidade documental) e também a mexer com o Streamlit. A colaboração entre nós trÊs funcionou bem e os prazos dos marcos foram respeitados, e tivemos como lição a importância de manter o ritmo contínuo de apontamento de métricas até o último dia de entrega.
 
 ### Davi José Miranda (`@DaviJ`) — Dev Backend & Quality Assurance
 * **Nível de Maturidade:** *(Aguardando nota individual — ex: 4 / 5)*
 * **Colaboração, Prazos e Autonomia:** *(Espaço para o Davi descrever sua evolução na integração com a API Gemini, autonomia na migração da SDK `google.genai`, tratamento de exceções no `engine.py`, criação dos testes automatizados e cumprimento dos prazos do backend).*
 
 ### Samuel Brum (`@Sam`) — Product Owner & Dev Backend
-* **Nível de Maturidade:** *(Aguardando nota individual — ex: 4 / 5)*
-* **Colaboração, Prazos e Autonomia:** *(Espaço para o Samuel descrever sua atuação na definição e proteção do escopo, engenharia do *System Prompt* socrático, colaboração nos testes pedagógicos e entrega dos artefatos no prazo).*
+* **Nível de Maturidade:** 5/5
+* **Colaboração, Prazos e Autonomia:** As issues configuradas foram respondidas dentro das semanas de prazo de cada módulo e as questões discutidas no grupo do projeto, como a questão de indisponibilidade do programa em momentos de teste devido o modelo de IA grátis estar fora de ar no dia, que foi reportada no mesmo grupo.

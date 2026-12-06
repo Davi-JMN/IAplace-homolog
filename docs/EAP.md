@@ -42,6 +42,8 @@ Abaixo está a decomposição hierárquica do escopo total e tabela da estrutura
 | 1.4.4.1 | Documentação de Arquitetura e Guia do Usuário |
 | 1.4.4.2 | Documentação de Sprint Review |
 | 1.4.5 | Apresentação e Review Final |
+| 1.4.5.1 | Release Final (v1.0.0) e README Vitrine |
+| 1.4.5.2 | Retrospectiva Pós-Morte e Relatório Final de Gestão |
 | 1.4.6 | Matriz de Riscos e Controle de Mudanças |
 
 ---
@@ -78,11 +80,13 @@ Abaixo está a decomposição hierárquica do escopo total e tabela da estrutura
 *1.4 Gestão, Testes e Infraestrutura*
 -   *1.4.1 Repositório e Proteção de Branches:* Setup no GitLab, bloqueio de commits diretos na main e exigência de Merge Requests.
 -   *1.4.2 Pipeline CI/CD e Testes Básicos:* Configuração de um script simples no GitLab CI para garantir a execução de testes unitários essenciais exigidos pela disciplina, validando o funcionamento básico do código a cada atualização.
-    -   *1.4.2.1 Estágio de Linting no CI/CD:* Configuração do estágio `lint` no `.gitlab-ci.yml` para verificação estática de código e boas práticas em Python (`flake8`/`black`), mantendo as chaves de API protegidas nas variáveis de ambiente do GitLab.
-    -   *1.4.2.2 Testes Automatizados e Mocks no CI/CD:* Configuração do estágio `test` no `.gitlab-ci.yml` com `pytest` para execução de testes unitários, de integração e de regressão do prompt utilizando mocks/fixtures para isolar chamadas reais à API da LLM.
+  -   *1.4.2.1 Estágio de Linting no CI/CD:* Configuração do estágio `lint` no `.gitlab-ci.yml` para verificação estática de código e boas práticas em Python (`flake8`/`black`), mantendo as chaves de API protegidas nas variáveis de ambiente do GitLab.
+  -   *1.4.2.2 Testes Automatizados e Mocks no CI/CD:* Configuração do estágio `test` no `.gitlab-ci.yml` com `pytest` para execução de testes unitários, de integração e de regressão do prompt utilizando mocks/fixtures para isolar chamadas reais à API da LLM.
 -   *1.4.3 Ambiente de Homologação (Deploy):* Configuração de deploy contínuo em plataformas gratuitas (ex: Streamlit Community Cloud ou Render).
 -   *1.4.4 Documentação de Requisitos e EAP:* Criação do Project Charter, EAP e manuais de execução no repositório.
-    -   *1.4.4.1 Documentação de Arquitetura e Guia do Usuário:* Elaboração de `docs/ARQUITETURA.md` (contendo diagrama de blocos e fluxo de dados em Mermaid) e `docs/GUIA_USUARIO.md` com instruções de uso e interação socrática.
-    -   *1.4.4.2 Documentação de Sprint Review:* Criação de `docs/SPRINT_REVIEW_M3.md` com o registro das entregas do Módulo 3, métricas de esforço da equipe e rastreabilidade das mudanças relevantes.
--   *1.4.5 Apresentação e Review Final:* Fechamento de issues, revisão do código entregue e preparação da defesa do trabalho para a banca/professor.
+  -   *1.4.4.1 Documentação de Arquitetura e Guia do Usuário:* Elaboração de `docs/ARQUITETURA.md` (contendo diagrama de blocos e fluxo de dados em Mermaid) e `docs/GUIA_USUARIO.md` com instruções de uso e interação socrática.
+  -   *1.4.4.2 Documentação de Sprint Review:* Criação de `docs/SPRINT_REVIEW_M3.md` com o registro das entregas do Módulo 3, métricas de esforço da equipe e rastreabilidade das mudanças relevantes.
+-   *1.4.5 Apresentação e Review Final:* Fechamento formal da Milestone 4, limpeza do backlog (sem issues órfãs), elaboração dos slides em `docs/slides/apresentacao_pitch.pdf` e defesa do trabalho (Pitch de 5 minutos com Live Demo) para a banca/professor.
+  -   *1.4.5.1 Release Final (v1.0.0) e README Vitrine:* Atualização do `README.md` para o padrão portfólio (badges de status do pipeline e versão, demonstração visual da interação socrática, guia de instalação testado e tabela de autores), validação do pipeline verde e criação da Git Tag formal `v1.0.0`.
+  -   *1.4.5.2 Retrospectiva Pós-Morte e Relatório Final de Gestão:* Criação de `docs/RETROSPECTIVA.md` (análise crítica dos 4 eixos e autoavaliação de maturidade) e `docs/RELATORIO_FINAL_GESTAO.md` (balanço de escopo EAP, métricas de esforço `/estimate` vs. `/spend` e encerramento dos riscos).
 -   *1.4.6 Matriz de Riscos e Controle de Mudanças:* Atualização da Matriz de Riscos (técnicos, escopo e pedagógicos) com mitigações e planos de contingência, e criação do `CHANGELOG.md`.
