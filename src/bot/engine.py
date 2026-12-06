@@ -30,6 +30,10 @@ class MotorDialogo:
         self.total_tokens_sessao = 0
         self.ultimos_tokens_turno = 0
 
+        self.client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=60000),
+        )
         self.client = genai.Client(api_key=api_key)
         self.chat = self._criar_sessao_chat()
 
@@ -122,6 +126,7 @@ class MotorDialogo:
             isinstance(erro, TimeoutError)
             or codigo in (408, 504)
             or "TIMEOUT" in mensagem
+            or "TIMED OUT" in mensagem
             or "DEADLINE_EXCEEDED" in mensagem
         )
 

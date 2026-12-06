@@ -146,7 +146,7 @@ def carregar_estilos(caminho_do_arquivo):
             st.markdown(f"<style>{arquivo.read()}</style>", unsafe_allow_html=True)
 
 
-def transmitir_ia_com_timeout(motor, pergunta_usuario, resultado_meta, status_placeholder, limite_segundos=20):
+def transmitir_ia_com_timeout(motor, pergunta_usuario, resultado_meta, status_placeholder, limite_segundos=60):
     """
     Executa a chamada em fluxo (streaming) ao back-end aplicando o timeout do Risco T02 (EAP 1.3.6).
     """
@@ -300,7 +300,7 @@ with coluna_chat:
                         ultima_pergunta,
                         resultado_meta,
                         status_placeholder,
-                        limite_segundos=20,
+                        limite_segundos=60,
                     )
                 )
 
