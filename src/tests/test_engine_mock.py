@@ -143,7 +143,7 @@ def test_parser_markdown_e_latex_fecha_blocos_abertos(mock_client_cls, monkeypat
     monkeypatch.setenv("GEMINI_API_KEY", "chave-teste-mock")
     motor = MotorDialogo()
 
-    texto_quebrado = "Veja o código:\n```python\nx = 10\nE a fórmula:\n\$\$x^2 + y^2"
+    texto_quebrado = "Veja o código:\n```python\nx = 10\nE a fórmula:\n$$x^2 + y^2"
     texto_corrigido = motor.formatar_resposta_markdown(texto_quebrado)
 
     assert texto_corrigido.count("```") == 2
