@@ -119,7 +119,7 @@ def test_resiliencia_recupera_falha_transitoria_503(ambiente_mockado):
     assert mock_chat.send_message.call_count == 2
 
 
-    @patch("src.bot.engine.time.sleep")
+@patch("src.bot.engine.time.sleep")
 @patch("src.bot.engine.genai.Client")
 def test_resiliencia_erro_500_e_timeout(mock_client_cls, mock_sleep, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "chave-teste-mock")
@@ -161,8 +161,10 @@ def test_streaming_envia_trechos_e_contabiliza_tokens(mock_client_cls, monkeypat
     mock_chat.send_message_stream.return_value = iter([chunk1, chunk2])
 
     motor = MotorDialogo()
-    trechos = list(motor.enviar_mensagem_stream("Oi"))
+    meta = {}
+    trechos = list(motor.enviar_mensagem_stream("Oi", resultado_meta=meta))
 
     assert trechos == ["Olá, ", "vamos estudar!"]
+    assert meta["tokens"] == 42
     assert motor.ultimos_tokens_turno == 42
     assert motor.total_tokens_sessao == 42
